@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CONSTRULINK AI — Planning → Execution Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg-primary:#08090C;--bg-secondary:#10141A;--panel:rgba(18,22,28,.88);--panel-hover:rgba(28,34,42,.95);
+  --border:rgba(168,182,196,.14);--text-primary:#F2F5F8;--text-secondary:#8B97A6;
+  --accent:#E07A2F;--accent-blue:#3EC8FF;--success:#2BD48A;--warning:#E8B84A;--danger:#FF5A5A;
+  --bg:#08090C;--bg2:#10141A;--bg3:#161C24;--line:var(--border);--cyan:#3EC8FF;--cyan2:#1AA6E0;--cyan3:#9FE8FF;
+  --silver:var(--text-primary);--muted:var(--text-secondary);--ok:var(--success);--warn:var(--warning);--bad:var(--danger);--orange:#E07A2F;
+  --r:16px;--shadow:0 16px 40px rgba(0,0,0,.45);--side:276px;
+}
+[data-theme="light"]{--bg-primary:#E8EDF3;--bg-secondary:#F5F7FA;--panel:rgba(255,255,255,.9);--panel-hover:#fff;--border:rgba(16,20,26,.12);--text-primary:#12161C;--text-secondary:#5C6876;--bg:#E8EDF3;--bg2:#F5F7FA;--bg3:#FFF;--silver:#12161C;--muted:#5C6876;--shadow:0 10px 24px rgba(12,16,22,.1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg-primary);color:var(--text-primary);font-family:Inter,Manrope,system-ui,sans-serif;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0A0C10;border-radius:8px}
+::-webkit-scrollbar-thumb{background:#3A4654;border-radius:8px;border:2px solid #0A0C10}
+::-webkit-scrollbar-thumb:hover{background:var(--accent-blue)}
+*{scrollbar-width:thin;scrollbar-color:#3A4654 #0A0C10}
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh;overflow:visible}
+.sidebar{background:linear-gradient(180deg,#0C1016,#08090C);border-right:1px solid var(--border);display:flex;flex-direction:column;min-width:0;transition:width .22s ease;position:relative;z-index:6}
+.brand{padding:14px 14px 10px;border-bottom:1px solid var(--border)}
+.brand .logo-wrap{display:flex;align-items:center;gap:10px}
+.brand h1{font:800 12px/1.15 Manrope,Inter,sans-serif;letter-spacing:.18em}
+.brand h1 b{color:var(--accent);letter-spacing:.28em;font-size:10px;margin-left:4px}
+.brand .plat{display:block;color:var(--text-secondary);font-size:9px;letter-spacing:.16em;margin-top:8px;font-weight:700}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.nav{flex:1;overflow:auto;padding:8px}
+.ng{margin:12px 8px 4px;font-size:10px;letter-spacing:.14em;color:var(--muted);font-weight:700}
+.ni{width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;color:var(--muted);font-size:12.5px;text-align:left;position:relative}
+.ni:hover{background:var(--panel-hover);color:var(--text-primary)}
+.ni.on{background:rgba(62,200,255,.1);color:var(--text-primary);box-shadow:inset 2px 0 0 var(--accent-blue)}
+.ni.on:after{content:"";position:absolute;right:8px;width:6px;height:6px;border-radius:50%;background:var(--accent-blue)}
+.sfoot{padding:10px 14px;border-top:1px solid var(--border);font-size:10px;color:var(--muted);line-height:1.5}
+.main{min-width:0;display:flex;flex-direction:column;position:relative;min-height:100vh;overflow:visible;background:radial-gradient(900px 420px at 85% -10%,rgba(62,200,255,.06),transparent 50%),var(--bg-primary)}
+.main:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:48px 48px}
+.anno{position:absolute;font-size:9px;letter-spacing:.12em;color:rgba(158,172,186,.28);pointer-events:none;z-index:0;font-family:ui-monospace,Consolas,monospace}
+.top{min-height:62px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--panel);backdrop-filter:blur(14px);z-index:5;position:relative;flex-wrap:wrap}
+.modtitle{font-size:12px;font-weight:800;letter-spacing:.04em;min-width:120px}
+.statusbar{display:flex;gap:12px;flex-wrap:wrap;padding:6px 16px;border-bottom:1px solid var(--border);background:rgba(8,9,12,.7);font-size:10px;color:var(--muted);position:relative;z-index:4}
+.statusbar span{display:flex;align-items:center;gap:5px}
+.liveflag{font-size:10px;font-weight:800;letter-spacing:.12em;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
+.liveflag.on{color:var(--success);border-color:rgba(43,212,138,.4)}
+.liveflag.pause{color:var(--warning);border-color:rgba(232,184,74,.4)}
+.sihbar{display:none;position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:90;background:var(--bg2);border:1px solid var(--accent-blue);border-radius:14px;padding:10px 16px;min-width:min(560px,92vw);box-shadow:var(--shadow)}
+.sihbar.show{display:block}
+.cmdp{display:none;position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.55);align-items:flex-start;justify-content:center;padding-top:12vh}
+.cmdp.show{display:flex}
+.cmdp .box{width:min(560px,92vw);background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.cmdp input{width:100%;background:var(--bg3);border:0;border-bottom:1px solid var(--border);padding:14px;font-size:14px}
+.cmdp div[role="option"]{padding:10px 14px;font-size:13px;cursor:pointer}
+.cmdp div[role="option"]:hover,.cmdp div[role="option"]:focus{background:rgba(62,200,255,.1)}
+.loadov{display:none;position:fixed;inset:0;z-index:92;background:rgba(8,9,12,.55);align-items:center;justify-content:center}
+.loadov.show{display:flex}
+.loadov .box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:18px 22px;font-size:13px}
+.empty{text-align:center;padding:28px;color:var(--muted)}
+.spark{width:72px;height:22px;display:block}
+.iconb{width:34px;height:34px;border:1px solid var(--line);border-radius:10px;background:var(--bg3)}
+.psel{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:7px 10px;font-size:11px;max-width:260px}
+.proj{font-size:12px;font-weight:700;white-space:nowrap}
+.live{display:flex;align-items:center;gap:6px;color:var(--ok);font-size:11px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(43,212,138,.6);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}}
+.clock{font-size:11px;color:var(--muted);white-space:nowrap}
+.search{flex:1;max-width:380px;position:relative}
+.search input{width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:11px;padding:8px 10px 8px 30px;font-size:12px}
+.search .mag{position:absolute;left:9px;top:8px;color:var(--muted)}
+.spop{display:none;position:absolute;top:40px;left:0;right:0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;max-height:280px;overflow:auto;z-index:30}
+.spop.show{display:block}
+.spop div{padding:8px 12px;font-size:12px;cursor:pointer}
+.spop div:hover{background:rgba(62,200,255,.1)}
+.aipill{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px;white-space:nowrap;background:rgba(62,200,255,.06)}
+.toggle{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.user{font-size:11px;white-space:nowrap}
+.content{flex:1;overflow:visible;padding:18px 20px 110px;position:relative;z-index:1;-webkit-overflow-scrolling:touch}
+.ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ph h2{font:800 24px/1.15 Manrope,Inter,sans-serif}
+.ph p{color:var(--muted);margin-top:4px;font-size:13px}
+.tag{display:inline-block;font-size:10px;letter-spacing:.12em;color:var(--warn);border:1px solid rgba(232,184,74,.35);padding:3px 8px;border-radius:999px;margin-bottom:6px}
+.grid{display:grid;gap:12px}
+.g8{grid-template-columns:repeat(4,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:15px;box-shadow:var(--shadow);transition:transform .15s,border-color .15s,background .15s}
+.card:hover{transform:translateY(-2px);border-color:rgba(62,200,255,.32);background:var(--panel-hover)}
+.kpi{cursor:pointer}
+.btn.p{background:linear-gradient(90deg,#C45A18,var(--accent));color:#140A04;border:0}
+.btn.p.blue{background:linear-gradient(90deg,var(--cyan2),var(--cyan));color:#061018}
+.ganttbox{overflow:auto;border:1px solid var(--border);border-radius:14px;padding:10px}
+.drawer{margin-left:auto;width:min(520px,100%);height:100%;background:var(--bg2);border-left:1px solid var(--border);padding:14px;overflow:auto}
+.toast{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--accent-blue);border-radius:12px;padding:10px 12px;font-size:12px;min-width:230px;box-shadow:var(--shadow)}
+.toast.ok{border-left-color:var(--success)}
+.toast.warn{border-left-color:var(--warning)}
+.toast.bad{border-left-color:var(--danger)}
+.heat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;min-height:180px}
+.heat i{display:block;border-radius:10px;min-height:40px;padding:6px;font-size:10px;cursor:pointer;border:1px solid var(--border)}
+.tl{display:flex;gap:0;overflow:auto;padding:8px 0}
+.tl .m{min-width:140px;border-top:2px solid var(--border);padding:8px 10px 0;font-size:11px;position:relative}
+.tl .m:before{content:"";position:absolute;top:-6px;left:0;width:10px;height:10px;border-radius:50%;background:var(--accent-blue)}
+.tl .m.now{border-color:var(--accent)}
+.tl .m.now:before{background:var(--accent)}
+.tl .m.delay{border-color:var(--danger)}
+.tl .m.delay:before{background:var(--danger)}
+.site{height:400px;border-radius:14px;overflow:auto;border:1px solid var(--border);background:#080C12}
+.card:hover{transform:translateY(-2px);border-color:rgba(62,200,255,.32)}
+.drawer{animation:drawerIn .2s ease both}
+@keyframes drawerIn{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}
+.kpi .l{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-size:26px;font-weight:800;margin:6px 0 2px}
+.kpi .s{font-size:11px;color:var(--cyan3)}
+.chip{display:inline-flex;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700}
+.ok{background:rgba(43,212,138,.16);color:var(--ok)}
+.warn{background:rgba(232,184,74,.16);color:var(--warn)}
+.bad{background:rgba(255,90,90,.16);color:var(--bad)}
+.info{background:rgba(62,200,255,.16);color:var(--cyan)}
+.or{background:rgba(240,138,58,.16);color:var(--orange)}
+.btn{border:1px solid var(--line);background:var(--bg3);border-radius:10px;padding:8px 11px;font-size:12px;font-weight:600}
+.btn.p{background:linear-gradient(90deg,var(--cyan2),var(--cyan));color:#061018;border:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.pillar{text-align:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(62,200,255,.05)}
+.pillar b{display:block;color:var(--cyan3);letter-spacing:.12em;font-size:12px}
+.pipe{display:flex;gap:6px;overflow:auto;padding-bottom:4px}
+.step{min-width:118px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg3);font-size:11px;cursor:pointer}
+.step:hover,.step.on{border-color:var(--cyan)}
+.arr{align-self:center;color:var(--cyan)}
+.bar{height:7px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan2),var(--cyan3))}
+.tablew{overflow:auto;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:880px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--muted);font-size:10px;letter-spacing:.08em;cursor:pointer}
+.ganttrow{display:grid;grid-template-columns:210px 1fr;gap:8px;align-items:center;margin:7px 0}
+.track{height:10px;background:rgba(255,255,255,.06);border-radius:99px;position:relative;min-width:520px}
+.gb{position:absolute;height:100%;border-radius:99px}
+.today{position:absolute;top:-4px;width:2px;height:18px;background:#fff}
+.mbg,.dbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
+.mbg.show,.dbg.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px;max-width:860px;width:100%;max-height:86vh;overflow:auto;padding:16px;animation:modalIn .2s ease both}
+@keyframes modalIn{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.toasts{position:fixed;right:14px;bottom:14px;z-index:80;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;min-width:230px;box-shadow:var(--shadow)}
+.cop{position:fixed;right:16px;bottom:16px;z-index:28;width:360px;max-width:calc(100vw - 18px)}
+.cop .panel{display:none;height:460px;flex-direction:column;background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:8px}
+.cop.open .panel{display:flex}
+.fab{margin-left:auto;background:linear-gradient(90deg,var(--cyan2),var(--cyan));color:#061018;border-radius:999px;padding:10px 13px;font-weight:800;font-size:12px}
+.msgs{flex:1;overflow:auto;padding:10px;font-size:12px}
+.msg{margin-bottom:8px;padding:8px;border-radius:10px;background:var(--bg3)}
+.msg.bot{border-left:2px solid var(--cyan)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px}
+.cb{font-size:10px;border:1px solid var(--line);border-radius:999px;padding:5px 8px;color:var(--muted)}
+.gauge{width:150px;height:150px}
+.foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.quote{border-left:2px solid var(--cyan);padding-left:12px;margin:8px 0 12px;font-size:14px;line-height:1.5}
+.drop{border:1px dashed var(--cyan);text-align:center;padding:28px;border-radius:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{padding:7px 11px;border:1px solid var(--line);border-radius:10px;font-size:12px}
+.tab.on{background:rgba(62,200,255,.14);color:var(--cyan3)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.form input,.form select,.form textarea{background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:8px}
+.mnav{display:none}
+.sys{font-size:10px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+body.col .app{grid-template-columns:72px 1fr}
+body.col .brand small,body.col .brand .plat,body.col .ni span,body.col .ng,body.col .sfoot span{display:none}
+@media(max-width:1200px){.g8,.g4{grid-template-columns:repeat(2,1fr)}.pillars{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){
+  .app{grid-template-columns:1fr;overflow-x:hidden}
+  .sidebar{position:fixed;inset:0 auto 54px 0;width:min(280px,88vw);transform:translateX(-110%);z-index:26;transition:transform .2s}
+  .sidebar.open{transform:none}
+  .mnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:27;background:#0A0E14;border-top:1px solid var(--line);justify-content:space-around;padding:7px}
+  .content{padding-bottom:120px}
+  .user,.clock,.proj,.statusbar{display:none}
+  .g8,.g4,.g3,.g2,.form,.pillars{grid-template-columns:1fr}
+}
+@media print{.sidebar,.top,.cop,.mnav,.toasts{display:none!important}body{overflow:visible;background:#fff;color:#111}.app{display:block}.content{overflow:visible}}
+
+/* Premium industrial skin */
+:root{
+  --bg-primary:#090e13;--bg-secondary:#111920;--bg2:#111920;--bg3:#18232c;
+  --panel:rgba(18,27,35,.9);--panel-hover:rgba(27,39,49,.96);--border:rgba(168,185,198,.18);
+  --accent:#ed8736;--orange:#ed8736;--accent-blue:#54d6ff;--cyan:#54d6ff;
+  --shadow:0 18px 48px rgba(0,0,0,.34);--r:12px;
+}
+body{background:#090e13}
+.app{position:relative}
+.main:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(90deg,rgba(9,14,19,.98) 0%,rgba(9,14,19,.9) 44%,rgba(9,14,19,.66) 100%),url("https://res.cloudinary.com/imzqso6w/image/upload/v1787583064/Gemini_Generated_Image_dpcjdzdpcjdzdpcj.png");background-size:cover;background-position:center;opacity:.16}
+body[data-view="command"] .main:after{opacity:.34;background-image:linear-gradient(90deg,rgba(9,14,19,.98) 0%,rgba(9,14,19,.82) 48%,rgba(9,14,19,.4) 100%),url("https://res.cloudinary.com/imzqso6w/image/upload/v1787583064/Gemini_Generated_Image_dpcjdzdpcjdzdpcj.png")}
+body[data-view="bridge"] .main:after,body[data-view="gantt"] .main:after{opacity:.13;background-image:linear-gradient(rgba(9,14,19,.93),rgba(9,14,19,.93)),url("https://res.cloudinary.com/imzqso6w/image/upload/v1787583064/Gemini_Generated_Image_dpcjdzdpcjdzdpcj.png")}
+body[data-view="twin"] .main:after{opacity:.1;background-image:linear-gradient(rgba(4,10,15,.95),rgba(4,10,15,.95)),url("https://res.cloudinary.com/imzqso6w/image/upload/v1787583064/Gemini_Generated_Image_dpcjdzdpcjdzdpcj.png")}
+.sidebar{background:linear-gradient(180deg,rgba(10,17,23,.96),rgba(7,11,15,.98)),url("https://res.cloudinary.com/imzqso6w/image/upload/v1787583064/Gemini_Generated_Image_dpcjdzdpcjdzdpcj.png");background-size:cover;background-position:center;border-right:1px solid rgba(168,185,198,.22);box-shadow:10px 0 35px rgba(0,0,0,.28)}
+.brand{padding:18px 16px 14px}.brand .logo-wrap{align-items:center}.brand h1{line-height:1.05;font-size:12px}.brand h1 b{display:block;margin:3px 0 0;color:var(--accent-blue);font-size:10px;letter-spacing:.22em}.brand small{font-size:9px;letter-spacing:.09em;color:#b6c5d0;margin-top:8px}
+.top{position:sticky;top:0;background:rgba(13,21,28,.84);backdrop-filter:blur(18px);border-bottom-color:rgba(168,185,198,.2);box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.statusbar{background:rgba(8,13,18,.72);border-bottom-color:rgba(168,185,198,.12)}
+.content,.top,.statusbar{position:relative}.content{z-index:1}.top,.statusbar{z-index:5}
+.main:before{z-index:0;opacity:.11;background-size:42px 42px}
+.ph h2{letter-spacing:-.02em}.tag{color:var(--accent);border-color:rgba(237,135,54,.42);background:rgba(237,135,54,.06)}
+.card{border-radius:12px;background:linear-gradient(145deg,rgba(22,32,41,.92),rgba(15,23,30,.88));border-color:rgba(168,185,198,.17);box-shadow:0 12px 30px rgba(0,0,0,.24);position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;top:0;width:38px;height:2px;background:var(--accent-blue);opacity:.7}.card:hover:before{width:74px;transition:width .2s ease}.kpi{padding-top:17px}.kpi .l{color:#9bacb9;font-weight:700}.kpi .v{font-family:Manrope,Inter,sans-serif;letter-spacing:-.03em}.kpi .s{color:#b9d5e2}.kpi:hover{box-shadow:0 16px 34px rgba(0,0,0,.32)}
+.btn{border-radius:8px;background:rgba(25,36,45,.92);border-color:rgba(168,185,198,.24);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease}.btn:hover{transform:translateY(-1px);border-color:rgba(84,214,255,.62);box-shadow:0 6px 16px rgba(0,0,0,.24);background:#20303b}.btn:active{transform:translateY(0)}.btn.p{background:linear-gradient(135deg,#d96720,#f2a13e);color:#160b04;box-shadow:0 6px 18px rgba(237,135,54,.2)}.btn.p:hover{box-shadow:0 8px 22px rgba(237,135,54,.35);border-color:#ffc178}.btn.p.blue{background:linear-gradient(135deg,#1597c5,#54d6ff);color:#061018;box-shadow:0 6px 18px rgba(84,214,255,.18)}
+#sihDemo,#sihHero{font-weight:800;letter-spacing:.05em}#sihDemo:before,#sihHero:before{content:"▶";font-size:9px;margin-right:7px;display:inline-block;color:#fff}#sihDemo:before{animation:pulse 1.8s infinite}
+.liveflag{font-weight:800;letter-spacing:.1em}.liveflag.on{background:rgba(43,212,138,.09)}.liveflag.pause{background:rgba(232,184,74,.1)}.aipill{border-color:rgba(84,214,255,.35);color:#bdefff;background:rgba(84,214,255,.08);font-weight:700}
+.search input{border-radius:8px;background:rgba(13,21,28,.9);border-color:rgba(168,185,198,.23)}.search input:focus{border-color:var(--accent-blue);box-shadow:0 0 0 3px rgba(84,214,255,.1)}
+.ni{border-radius:8px;padding:10px;color:#9aabb7}.ni:hover{background:rgba(84,214,255,.08)}.ni.on{background:linear-gradient(90deg,rgba(237,135,54,.17),rgba(84,214,255,.08));box-shadow:inset 3px 0 0 var(--accent),0 5px 14px rgba(0,0,0,.16);color:#f4f8fb}.ni.on:after{background:var(--accent);box-shadow:0 0 10px rgba(237,135,54,.7)}
+.tablew,.ganttbox{border-color:rgba(168,185,198,.2);background:rgba(9,15,20,.35)}table{font-variant-numeric:tabular-nums}th{background:#17232c;color:#aebfca}tbody tr:nth-child(even){background:rgba(255,255,255,.018)}tbody tr:hover{background:rgba(84,214,255,.07)}td:first-child{font-family:ui-monospace,Consolas,monospace;color:#d5e4eb;font-size:11px}
+.ganttbox .track{background:rgba(168,185,198,.1)}.ganttbox .gb:first-child{background:rgba(168,185,198,.35)!important}.ganttbox .gb:nth-child(2){background:var(--accent)!important}.ganttbox .gb:nth-child(3){background:rgba(84,214,255,.62)!important}
+.drawer,.modal,.cmdp .box{background:rgba(14,23,30,.97);border-color:rgba(168,185,198,.25);box-shadow:0 24px 70px rgba(0,0,0,.48)}.drawer{border-left:2px solid var(--accent-blue)}.cmdp .box{border-top:2px solid var(--accent-blue)}
+.site{background:#071016;box-shadow:inset 0 0 0 1px rgba(84,214,255,.08)}
+.foot{border-top-color:rgba(168,185,198,.2)}
+@media(max-width:768px){.main:after{opacity:.11!important}.headerbrand{display:none}.top{padding:8px 10px}.content{padding:14px 12px 112px}.ph h2{font-size:21px}.card{box-shadow:0 8px 22px rgba(0,0,0,.22)}.top .btn{font-size:11px;padding:7px 8px}.search{order:5;flex-basis:100%;max-width:none}.sihbar{top:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo-wrap">
+        <svg class="logo" width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#121821"/><path d="M12 44 L24 16 H32 L20 44 Z" fill="#8A97A6"/><path d="M32 44 L44 16 H52 L40 44 Z" fill="#5C6B78"/><circle cx="32" cy="30" r="6" fill="none" stroke="#3EC8FF" stroke-width="2"/><path d="M26 30 H12 M38 30 H52 M32 24 V14 M32 36 V50" stroke="#3EC8FF" stroke-width="1.4"/><circle cx="12" cy="30" r="2" fill="#E07A2F"/><circle cx="52" cy="30" r="2" fill="#E07A2F"/></svg>
+        <div>
+          <h1>CONSTRULINK <b>AI</b></h1>
+          <small>PLAN • PROVE • PREDICT</small>
+        </div>
+      </div>
+      <span class="plat">PROJECT CONTROL PLATFORM</span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sfoot"><span>SIH26122<br>Oil India Limited<br>NextGen Nexus · Team 17</span></div>
+  </aside>
+  <section class="main">
+    <span class="anno" style="top:78px;left:18px">GRID A-12</span>
+    <span class="anno" style="top:78px;right:24px">EL +14.200</span>
+    <span class="anno" style="bottom:88px;left:22px">WBS L3.2.4</span>
+    <span class="anno" style="bottom:88px;right:28px">ZONE: NORTH RACK</span>
+    <header class="top">
+      <button class="iconb" id="colBtn" title="Collapse sidebar" aria-label="Collapse sidebar">☰</button>
+      <div class="row headerbrand" aria-label="CONSTRULINK AI brand"><svg width="24" height="24" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#121821"/><path d="M12 44 L24 16 H32 L20 44 ZM32 44 L44 16 H52 L40 44 Z" fill="#71808E"/><circle cx="32" cy="30" r="6" fill="none" stroke="#3EC8FF" stroke-width="2"/><path d="M26 30H12M38 30H52" stroke="#3EC8FF" stroke-width="1.4"/><circle cx="12" cy="30" r="2" fill="#E07A2F"/><circle cx="52" cy="30" r="2" fill="#E07A2F"/></svg><b style="font-size:11px;letter-spacing:.12em">CONSTRULINK <span style="color:var(--accent)">AI</span></b></div>
+      <div class="modtitle" id="modTitle">Command Center</div>
+      <select class="psel" id="projSel" aria-label="Project selector"><option>OIL INDIA — INFRASTRUCTURE PROJECT</option></select>
+      <div class="live"><span class="dot"></span> LIVE PROJECT</div>
+      <span class="liveflag" id="liveFlag">STANDBY</span>
+      <div class="clock" id="clock"></div>
+      <div class="search">
+        <span class="mag">⌕</span>
+        <input id="q" placeholder="Search activities, WBS, contractors, equipment, evidence..." aria-label="Global search">
+        <div class="spop" id="spop"></div>
+      </div>
+      <label class="toggle"><input type="checkbox" id="demoMode" aria-label="Demo mode"> DEMO MODE</label>
+      <button class="btn" id="pauseSim" title="Pause live KPI simulation">Pause Simulation</button>
+      <button class="btn p" id="sihDemo" aria-label="Start SIH demonstration">START SIH DEMO</button>
+      <div class="aipill"><span class="dot"></span> AI ENGINE ONLINE</div>
+      <button class="iconb" id="bell" title="Notifications" aria-label="Notifications">🔔</button>
+      <button class="iconb" id="theme" title="Theme" aria-label="Toggle theme">◐</button>
+      <div class="user"><b>Project Control Engineer</b></div>
+    </header>
+    <div class="statusbar" aria-label="System status">
+      <span><span class="dot"></span> AI Engine — Online</span>
+      <span><span class="dot"></span> Schedule Engine — Online</span>
+      <span><span class="dot"></span> Evidence Processor — Online</span>
+      <span><span class="dot"></span> Data Pipeline — Healthy</span>
+      <span><span class="dot"></span> Digital Twin — Connected</span>
+    </div>
+    <main class="content" id="view"></main>
+  </section>
+</div>
+<nav class="mnav">
+  <button class="btn" data-go="command">Home</button>
+  <button class="btn" data-go="linker">Linker</button>
+  <button class="btn" data-go="gantt">Gantt</button>
+  <button class="btn" data-go="risk">Risk</button>
+  <button class="btn" id="menuBtn">Menu</button>
+</nav>
+<div class="cop" id="cop">
+  <div class="panel">
+    <div class="row" style="padding:10px;border-bottom:1px solid var(--line)"><b>CONSTRULINK COPILOT</b><span class="chip info">PROJECT INTELLIGENCE AI</span><span class="tag">SIMULATION</span><button class="btn" id="copX" aria-label="Close copilot">✕</button></div>
+    <div class="msgs" id="cmsgs"></div>
+    <div class="sug" id="csug"></div>
+    <div class="row" style="padding:8px"><input id="cin" style="flex:1;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:8px" placeholder="Ask your project data..."><button class="btn p" id="csend">Send</button></div>
+  </div>
+  <button class="fab" id="cfab">✦ Copilot</button>
+</div>
+<div class="mbg" id="mbg"><div class="modal" id="modal"></div></div>
+<div class="dbg" id="dbg"><div class="drawer" id="drawer"></div></div>
+<div class="toasts" id="toasts"></div>
+<div class="sihbar" id="sihBar" role="status"><b id="sihStep">STEP 01 / 12</b><p id="sihMsg" style="margin-top:6px;font-size:12px;color:var(--muted)"></p><div style="margin-top:8px;font-size:11px;letter-spacing:.12em;color:var(--accent-blue)">PLAN → PROVE → PREDICT → ACT</div></div>
+<div class="cmdp" id="cmdp"><div class="box"><input id="cmdIn" placeholder="Type a command…" aria-label="Command palette"><div id="cmdList"></div></div></div>
+<div class="loadov" id="loadov"><div class="box"><div class="row"><svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#121821"/><path d="M12 44 L24 16 H32 L20 44 ZM32 44 L44 16 H52 L40 44 Z" fill="#71808E"/><circle cx="32" cy="30" r="6" fill="none" stroke="#3EC8FF" stroke-width="2"/><path d="M26 30H12M38 30H52" stroke="#3EC8FF" stroke-width="1.4"/><circle cx="12" cy="30" r="2" fill="#E07A2F"/><circle cx="52" cy="30" r="2" fill="#E07A2F"/></svg><b>CONSTRULINK AI</b></div><div style="margin-top:10px">Processing project intelligence…</div></div></div>
+
+<script>
+(function(){
+"use strict";
+// DATA
+var NAV=[
+  ["COMMAND",[["command","▣","Command Center"],["overview","▦","Executive Overview"]]],
+  ["EXECUTION",[["bridge","↔","Planning → Execution"],["linker","⚭","Activity Linker"],["capture","⌂","Progress Capture"],["gantt","▤","Schedule / Gantt"]]],
+  ["INTELLIGENCE",[["pva","↗","Planned vs Actual"],["evm","Σ","Earned Value"],["risk","⚑","Risk Intelligence"],["delay","⏱","Delay Forecast"],["copilot","◈","AI Copilot"],["twin","◆","Digital Twin"],["map","◎","Location Intelligence"]]],
+  ["CONTROL",[["contractors","☺","Contractors"],["disciplines","⬡","Disciplines"],["evidence","▣","Evidence"],["resources","⚒","Resources"],["materials","▣","Material Control"],["quality","✓","Quality Control"],["hse","✚","HSE Command"],["actions","✓","Actions"],["alerts","⚠","Alerts"]]],
+  ["REPORTING",[["reports","☰","Reports"],["analytics","▤","Analytics"],["sources","⇄","Data Sources"]]],
+  ["SYSTEM",[["settings","⚙","Settings"],["audit","☰","Audit Trail"]]]
+];
+var TITLES={command:"Command Center",overview:"Executive Overview",bridge:"Planning → Execution",linker:"Activity Linker",capture:"Progress Capture",gantt:"Schedule / Gantt",pva:"Planned vs Actual",evm:"Earned Value",risk:"Risk Intelligence",delay:"Delay Forecast",copilot:"AI Copilot",twin:"Digital Twin",map:"Location Intelligence",contractors:"Contractors",disciplines:"Disciplines",evidence:"Evidence",resources:"Resources",materials:"Material Control",quality:"Quality Control",hse:"HSE Command",actions:"Actions",alerts:"Alerts",reports:"Reports",analytics:"Analytics",sources:"Data Sources",settings:"Settings",audit:"Audit Trail"};
+function logoMark(){return '<svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#121821"/><path d="M12 44 L24 16 H32 L20 44 Z" fill="#8A97A6"/><path d="M32 44 L44 16 H52 L40 44 Z" fill="#5C6B78"/><circle cx="32" cy="30" r="6" fill="none" stroke="#3EC8FF" stroke-width="2"/><path d="M26 30 H12 M38 30 H52" stroke="#3EC8FF" stroke-width="1.4"/><circle cx="12" cy="30" r="2" fill="#E07A2F"/><circle cx="52" cy="30" r="2" fill="#E07A2F"/></svg>';}
+var wbs=[
+  {id:"L1.0",name:"Infrastructure Package — Duliajan Complex",lvl:1},
+  {id:"L2.1",name:"Civil & Structural",lvl:2},
+  {id:"L2.2",name:"Mechanical / Static & Rotating",lvl:2},
+  {id:"L3.1",name:"Process Unit",lvl:3},
+  {id:"L3.2",name:"Cooling Water System",lvl:3},
+  {id:"L3.2.4",name:"North Rack Piping",lvl:4},
+  {id:"L3.3",name:"Tank Farm",lvl:3},
+  {id:"L4.1",name:"Electrical Distribution",lvl:4},
+  {id:"L4.2",name:"Instrumentation & Control",lvl:4},
+  {id:"L5.1",name:"Pipeline Corridor",lvl:5}
+];
+var contractors=[
+  {id:"C1",name:"ABC Infra",acts:42,done:31,delayed:3,prod:1.08,quality:92,safety:96,score:91},
+  {id:"C2",name:"BuildTech",acts:38,done:24,delayed:4,prod:0.97,quality:88,safety:93,score:87},
+  {id:"C3",name:"Mega Engineering",acts:29,done:18,delayed:5,prod:0.89,quality:84,safety:90,score:82},
+  {id:"C4",name:"Delta Projects",acts:22,done:12,delayed:6,prod:0.81,quality:79,safety:88,score:76},
+  {id:"C5",name:"PetroFab",acts:18,done:11,delayed:2,prod:0.94,quality:86,safety:91,score:84},
+  {id:"C6",name:"VoltEdge Electrical",acts:16,done:9,delayed:3,prod:0.86,quality:85,safety:94,score:80},
+  {id:"C7",name:"InstroServe",acts:14,done:8,delayed:2,prod:0.90,quality:87,safety:95,score:83},
+  {id:"C8",name:"SafeSite HSE",acts:10,done:9,delayed:0,prod:1.12,quality:94,safety:99,score:95}
+];
+function A(id,w,name,d,c,ps,pf,pp,ap,st,loc){
+  return {id:id,wbs:w,name:name,discipline:d,contractor:c,plannedStart:ps,plannedFinish:pf,actualStart:ps,actualFinish:"",planned:pp,actual:ap,status:st,location:loc,critical:st==="Critical"};
+}
+var activities=[
+  A("CW-PIP-042","L3.2.4","Cooling water line — North Rack","Piping","Mega Engineering","2026-08-12","2026-08-18",80,62,"Critical","North Rack"),
+  A("EL-SUB-018","L4.1","Substation B cable tray & termination","Electrical","VoltEdge Electrical","2026-08-08","2026-08-22",70,58,"Watch","Electrical Substation"),
+  A("CIV-FND-122","L2.1","Foundation pour F-122 process unit","Civil","ABC Infra","2026-08-10","2026-08-20",75,71,"On Track","Process Unit"),
+  A("TK-FAB-009","L3.3","Tank TK-09 shell course welding","Mechanical","PetroFab","2026-08-05","2026-08-25",60,54,"Watch","Tank Farm"),
+  A("PL-COR-031","L5.1","12 in CS pipeline corridor weld-out","Piping","BuildTech","2026-08-01","2026-08-28",55,49,"Watch","Pipeline Corridor"),
+  A("UT-CW-007","L3.2","Cooling tower basin lining","Civil","Delta Projects","2026-08-09","2026-08-21",68,61,"Watch","Utility Area"),
+  A("INS-LP-044","L4.2","Instrument loop check — CW pumps","Instrumentation","InstroServe","2026-08-14","2026-08-26",40,28,"Watch","Cooling System"),
+  A("HSE-PTW-003","L1.0","Permit-to-work audit cycle","HSE","SafeSite HSE","2026-08-01","2026-08-31",90,96,"On Track","Site-wide"),
+  A("CIV-RD-014","L2.1","Internal road base Utility to Yard","Civil","ABC Infra","2026-08-04","2026-08-16",88,90,"On Track","Construction Yard"),
+  A("MEC-P204","L3.2","Install cooling water pump P-204","Mechanical","Mega Engineering","2026-08-11","2026-08-19",72,66,"Watch","Cooling System"),
+  A("EL-MCC-011","L4.1","MCC panel energization package","Electrical","VoltEdge Electrical","2026-08-13","2026-08-24",48,41,"Watch","Electrical Substation"),
+  A("PIP-RK-021","L3.1","Process rack A hydrotest prep","Piping","BuildTech","2026-08-07","2026-08-19",64,60,"On Track","Refinery Area"),
+  A("CIV-PIT-008","L2.1","Valve pit excavation north rack","Civil","Delta Projects","2026-08-06","2026-08-14",92,78,"Watch","North Rack"),
+  A("TK-FND-003","L3.3","Tank farm ring-wall TK-03","Civil","ABC Infra","2026-08-02","2026-08-15",85,83,"On Track","Tank Farm"),
+  A("PL-HDD-002","L5.1","HDD crossing — corridor KP 1.4","Piping","BuildTech","2026-08-10","2026-08-30",35,22,"Critical","Pipeline Corridor"),
+  A("EL-GND-006","L4.1","Earthing grid utility area","Electrical","VoltEdge Electrical","2026-08-03","2026-08-17",80,77,"On Track","Utility Area"),
+  A("INS-FT-019","L4.2","Flow transmitter hook-up FT-019","Instrumentation","InstroServe","2026-08-15","2026-08-23",30,18,"Watch","Process Unit"),
+  A("MEC-HEX-005","L3.1","Heat exchanger HEX-05 setting","Mechanical","PetroFab","2026-08-09","2026-08-18",58,55,"On Track","Process Unit"),
+  A("CIV-BLD-002","L2.1","Substation building brickwork","Civil","ABC Infra","2026-08-01","2026-08-22",70,74,"On Track","Electrical Substation"),
+  A("PIP-UG-016","L3.2","UG cooling water header tie-in","Piping","Mega Engineering","2026-08-12","2026-08-26",45,33,"Critical","Utility Area"),
+  A("HSE-SCA-011","L1.0","Scaffold inspection campaign","HSE","SafeSite HSE","2026-08-08","2026-08-20",75,80,"On Track","Refinery Area"),
+  A("EL-CAB-027","L4.1","HV cable pull — feeder 27","Electrical","VoltEdge Electrical","2026-08-11","2026-08-25",50,39,"Watch","Pipeline Corridor"),
+  A("MEC-ROT-008","L2.2","Rotating equipment alignment P-118","Mechanical","Mega Engineering","2026-08-14","2026-08-21",40,36,"On Track","Process Unit"),
+  A("CIV-DRN-019","L2.1","Storm drain — construction yard","Civil","Delta Projects","2026-08-05","2026-08-18",66,63,"On Track","Construction Yard"),
+  A("PIP-SP-055","L3.1","Spool fabrication batch SP-055","Piping","PetroFab","2026-08-01","2026-08-16",82,70,"Watch","Construction Yard"),
+  A("INS-CAB-008","L4.2","Instrument cable tray process unit","Instrumentation","InstroServe","2026-08-06","2026-08-20",61,52,"Watch","Process Unit"),
+  A("TK-PAI-001","L3.3","Tank TK-01 external coating","Mechanical","BuildTech","2026-08-16","2026-08-29",20,12,"Watch","Tank Farm"),
+  A("EL-LGT-004","L4.1","Area lighting — tank farm","Electrical","VoltEdge Electrical","2026-08-12","2026-08-22",44,40,"On Track","Tank Farm"),
+  A("CIV-FNC-001","L2.1","Perimeter fencing package A","Civil","ABC Infra","2026-08-01","2026-08-12",100,100,"Complete","Site-wide"),
+  A("PIP-VAL-042","L3.2.4","Cooling water isolation valves","Piping","Mega Engineering","2026-08-13","2026-08-19",55,18,"Critical","North Rack")
+];
+activities.forEach(function(a){a.variance=+(a.actual-a.planned).toFixed(1); a.forecast=Math.min(100,a.actual+8);});
+var risks=[
+  {id:"R01",activity:"CW-PIP-042",title:"Material delay — isolation valves",p:78,impact:"High",delay:6,mit:"Expedite valve delivery and inspection",lvl:"HIGH"},
+  {id:"R02",activity:"EL-SUB-018",title:"Low manpower productivity",p:62,impact:"Medium",delay:3,mit:"Add cable-pull crew on night shift",lvl:"MEDIUM"},
+  {id:"R03",activity:"CIV-FND-122",title:"Minor weather disruption",p:31,impact:"Low",delay:1,mit:"Protect pour with covers",lvl:"LOW"},
+  {id:"R04",activity:"PL-HDD-002",title:"HDD alignment hold",p:81,impact:"High",delay:8,mit:"Mobilize specialist surveyor",lvl:"HIGH"},
+  {id:"R05",activity:"PIP-UG-016",title:"Utility clash on UG header",p:69,impact:"High",delay:5,mit:"Issue RFI to piping design",lvl:"HIGH"},
+  {id:"R06",activity:"INS-LP-044",title:"Loop check access restriction",p:54,impact:"Medium",delay:2,mit:"Coordinate PTW with operations",lvl:"MEDIUM"},
+  {id:"R07",activity:"TK-FAB-009",title:"Welder qualification lag",p:48,impact:"Medium",delay:2,mit:"Bring two extra qualified welders",lvl:"MEDIUM"},
+  {id:"R08",activity:"PIP-VAL-042",title:"Valve inspection hold",p:84,impact:"High",delay:6,mit:"Witness inspection at vendor works",lvl:"HIGH"},
+  {id:"R09",activity:"EL-CAB-027",title:"Cable drum delay",p:57,impact:"Medium",delay:3,mit:"Split pull with available drums",lvl:"MEDIUM"},
+  {id:"R10",activity:"CIV-PIT-008",title:"Dewatering of valve pit",p:44,impact:"Medium",delay:2,mit:"Add pump set",lvl:"MEDIUM"},
+  {id:"R11",activity:"MEC-P204",title:"Grout curing window",p:36,impact:"Low",delay:1,mit:"Use rapid grout if approved",lvl:"LOW"},
+  {id:"R12",activity:"INS-FT-019",title:"Transmitter calibration backlog",p:51,impact:"Medium",delay:2,mit:"Prioritize CW loops",lvl:"MEDIUM"},
+  {id:"R13",activity:"PIP-SP-055",title:"Spool NDT queue",p:59,impact:"Medium",delay:3,mit:"Add RT crew",lvl:"MEDIUM"},
+  {id:"R14",activity:"EL-MCC-011",title:"Protection relay setting delay",p:63,impact:"High",delay:4,mit:"Escalate to electrical lead",lvl:"HIGH"},
+  {id:"R15",activity:"TK-PAI-001",title:"Coating humidity window",p:42,impact:"Low",delay:2,mit:"Night application window",lvl:"LOW"},
+  {id:"R16",activity:"PL-COR-031",title:"ROW access restriction",p:55,impact:"Medium",delay:3,mit:"Coordinate with land team",lvl:"MEDIUM"},
+  {id:"R17",activity:"UT-CW-007",title:"Liner material shortage",p:47,impact:"Medium",delay:2,mit:"Partial pour sequence",lvl:"MEDIUM"},
+  {id:"R18",activity:"MEC-HEX-005",title:"Crane slot conflict",p:40,impact:"Low",delay:1,mit:"Re-sequence lift",lvl:"LOW"},
+  {id:"R19",activity:"INS-CAB-008",title:"Tray congestion at Grid G-14",p:52,impact:"Medium",delay:2,mit:"Reroute tray drop",lvl:"MEDIUM"},
+  {id:"R20",activity:"HSE-SCA-011",title:"Scaffold tag expiry cluster",p:33,impact:"Low",delay:1,mit:"Advance recertification",lvl:"LOW"}
+];
+var evidence=[];
+["PHOTO","DPR","PDF","EXCEL","SITE DIARY","INSPECTION","VIDEO","PHOTO"].forEach(function(t,i){
+  var a=activities[i%activities.length];
+  evidence.push({id:"EV-"+(20400+i),type:t,activity:a.id,date:"2026-08-"+(10+(i%14)).toString().padStart(2,"0"),loc:a.location,uploader:"Field Supervisor",conf:78+((i*7)%20),status:i%4===0?"Review":"Validated"});
+});
+while(evidence.length<40){var i=evidence.length; var a=activities[i%activities.length]; evidence.push({id:"EV-"+(20400+i),type:["PHOTO","DPR","PDF"][i%3],activity:a.id,date:"2026-08-2"+(i%5),loc:a.location,uploader:"QC Desk",conf:80+(i%18),status:"Validated"});}
+var equipment=[
+  {id:"P-204",name:"Cooling Water Pump P-204",type:"Cooling Water Pump",status:"Operational",health:93,insp:"Today",acts:4,risks:1,zone:"Cooling System"},
+  {id:"P-118",name:"Process Pump P-118",type:"Rotating",status:"Alignment",health:81,insp:"23 Aug",acts:2,risks:0,zone:"Process Unit"},
+  {id:"HEX-05",name:"Heat Exchanger HEX-05",type:"Static",status:"Setting",health:88,insp:"22 Aug",acts:1,risks:0,zone:"Process Unit"},
+  {id:"TK-09",name:"Storage Tank TK-09",type:"Tank",status:"Welding",health:76,insp:"21 Aug",acts:3,risks:1,zone:"Tank Farm"},
+  {id:"TK-03",name:"Storage Tank TK-03",type:"Tank",status:"Civil",health:90,insp:"20 Aug",acts:2,risks:0,zone:"Tank Farm"},
+  {id:"MCC-B",name:"MCC Panel B",type:"Electrical",status:"Installation",health:74,insp:"Today",acts:3,risks:1,zone:"Electrical Substation"},
+  {id:"CT-01",name:"Cooling Tower CT-01",type:"Utility",status:"Lining",health:79,insp:"24 Aug",acts:2,risks:1,zone:"Utility Area"},
+  {id:"EX-04",name:"Excavator EX-04",type:"Construction plant",status:"Active",health:85,insp:"Today",acts:5,risks:0,zone:"Construction Yard"},
+  {id:"CR-02",name:"Crawler crane CR-02",type:"Lift",status:"Booked",health:91,insp:"23 Aug",acts:4,risks:1,zone:"Process Unit"},
+  {id:"WD-36",name:"Welding machine bank",type:"Piping plant",status:"High util.",health:72,insp:"24 Aug",acts:8,risks:1,zone:"North Rack"},
+  {id:"FT-019",name:"Flow transmitter FT-019",type:"Instrument",status:"Hook-up",health:70,insp:"Pending",acts:1,risks:1,zone:"Process Unit"},
+  {id:"TR-12",name:"Cable tray run CT-B14",type:"Electrical",status:"Pull",health:68,insp:"22 Aug",acts:2,risks:1,zone:"Electrical Substation"},
+  {id:"VL-042",name:"CW isolation valve set",type:"Piping",status:"Inspection hold",health:55,insp:"Hold",acts:2,risks:2,zone:"North Rack"},
+  {id:"HDD-1",name:"HDD spread KP 1.4",type:"Pipeline",status:"Hold",health:61,insp:"24 Aug",acts:1,risks:1,zone:"Pipeline Corridor"},
+  {id:"GEN-03",name:"Site DG set GEN-03",type:"Utility",status:"Operational",health:96,insp:"Today",acts:0,risks:0,zone:"Construction Yard"}
+];
+var actions=[
+  {id:"AC-01",action:"Expedite valve delivery",activity:"CW-PIP-042",owner:"Procurement Team",priority:"Critical",due:"2026-08-26",status:"Open",ai:true},
+  {id:"AC-02",action:"Deploy additional piping crew",activity:"CW-PIP-042",owner:"Piping Superintendent",priority:"High",due:"2026-08-25",status:"Open",ai:true},
+  {id:"AC-03",action:"Witness valve inspection",activity:"PIP-VAL-042",owner:"QA/QC",priority:"Critical",due:"2026-08-26",status:"Open",ai:true},
+  {id:"AC-04",action:"Add night-shift cable crew",activity:"EL-SUB-018",owner:"Electrical Lead",priority:"High",due:"2026-08-27",status:"Open",ai:false},
+  {id:"AC-05",action:"Mobilize HDD surveyor",activity:"PL-HDD-002",owner:"Pipeline Manager",priority:"Critical",due:"2026-08-25",status:"In Progress",ai:true},
+  {id:"AC-06",action:"Issue UG clash RFI",activity:"PIP-UG-016",owner:"Engineering",priority:"High",due:"2026-08-24",status:"Open",ai:true},
+  {id:"AC-07",action:"Protect F-122 pour",activity:"CIV-FND-122",owner:"Civil Foreman",priority:"Medium",due:"2026-08-24",status:"Done",ai:false},
+  {id:"AC-08",action:"PTW coordination for loops",activity:"INS-LP-044",owner:"HSE + Ops",priority:"Medium",due:"2026-08-28",status:"Open",ai:false},
+  {id:"AC-09",action:"Extra qualified welders TK-09",activity:"TK-FAB-009",owner:"PetroFab",priority:"Medium",due:"2026-08-27",status:"Open",ai:false},
+  {id:"AC-10",action:"Escalate relay settings",activity:"EL-MCC-011",owner:"Electrical Lead",priority:"High",due:"2026-08-26",status:"Open",ai:true},
+  {id:"AC-11",action:"Split HV cable pull",activity:"EL-CAB-027",owner:"VoltEdge Electrical",priority:"Medium",due:"2026-08-28",status:"Open",ai:false},
+  {id:"AC-12",action:"Add dewatering pump",activity:"CIV-PIT-008",owner:"Civil",priority:"Medium",due:"2026-08-25",status:"In Progress",ai:false},
+  {id:"AC-13",action:"Prioritize CW transmitter cal",activity:"INS-FT-019",owner:"InstroServe",priority:"Medium",due:"2026-08-27",status:"Open",ai:false},
+  {id:"AC-14",action:"Add RT crew for SP-055",activity:"PIP-SP-055",owner:"PetroFab",priority:"High",due:"2026-08-25",status:"Open",ai:true},
+  {id:"AC-15",action:"Night coating window TK-01",activity:"TK-PAI-001",owner:"BuildTech",priority:"Low",due:"2026-08-29",status:"Open",ai:false},
+  {id:"AC-16",action:"ROW access coordination",activity:"PL-COR-031",owner:"Land Team",priority:"Medium",due:"2026-08-26",status:"Open",ai:false},
+  {id:"AC-17",action:"Partial liner sequence",activity:"UT-CW-007",owner:"Delta Projects",priority:"Medium",due:"2026-08-25",status:"Open",ai:false},
+  {id:"AC-18",action:"Re-sequence HEX-05 lift",activity:"MEC-HEX-005",owner:"Lift Coordinator",priority:"Low",due:"2026-08-24",status:"Done",ai:false},
+  {id:"AC-19",action:"Reroute tray drop G-14",activity:"INS-CAB-008",owner:"Instrumentation",priority:"Medium",due:"2026-08-27",status:"Open",ai:false},
+  {id:"AC-20",action:"Advance scaffold recert",activity:"HSE-SCA-011",owner:"SafeSite HSE",priority:"Low",due:"2026-08-26",status:"Done",ai:false}
+];
+var notifications=[
+  {t:"critical",text:"CW-PIP-042 moved to Critical.",time:"09:41"},
+  {t:"info",text:"New DPR uploaded.",time:"09:12"},
+  {t:"warn",text:"AI detected 3 potential delays.",time:"08:55"},
+  {t:"ok",text:"Inspection evidence verified.",time:"08:20"},
+  {t:"critical",text:"Critical path activity delayed — PIP-VAL-042.",time:"07:48"},
+  {t:"warn",text:"Productivity dropped 14% on North Rack piping.",time:"07:10"},
+  {t:"warn",text:"Material delivery risk detected — valves.",time:"06:40"},
+  {t:"info",text:"New evidence uploaded — EV-20412.",time:"06:05"},
+  {t:"ok",text:"Activity CIV-FNC-001 completed.",time:"Yesterday"},
+  {t:"info",text:"Schedule engine sync complete.",time:"05:00"}
+];
+var alerts=[
+  {id:"AL-1",lvl:"critical",text:"Critical path activity delayed",act:"CW-PIP-042",status:"Open"},
+  {id:"AL-2",lvl:"orange",text:"Productivity dropped 14%",act:"North Rack",status:"Open"},
+  {id:"AL-3",lvl:"warn",text:"Material delivery risk detected",act:"PIP-VAL-042",status:"Open"},
+  {id:"AL-4",lvl:"info",text:"New evidence uploaded",act:"EV-20412",status:"Ack"},
+  {id:"AL-5",lvl:"ok",text:"Activity completed",act:"CIV-FNC-001",status:"Resolved"}
+];
+var sources=[
+  {n:"Primavera P6",st:"Connected",sync:"Healthy",last:"Today 06:02",rec:4286},
+  {n:"MS Project",st:"Connected",sync:"Healthy",last:"Today 06:04",rec:1190},
+  {n:"Excel",st:"Connected",sync:"Healthy",last:"Today 07:40",rec:640},
+  {n:"CSV",st:"Connected",sync:"Healthy",last:"Today 07:41",rec:210},
+  {n:"PDF DPR",st:"Connected",sync:"Queued",last:"Today 09:12",rec:86},
+  {n:"Site Diary",st:"Connected",sync:"Healthy",last:"Today 08:15",rec:54},
+  {n:"Mobile Capture",st:"Connected",sync:"Healthy",last:"Today 09:44",rec:312},
+  {n:"Drone / Image Data",st:"Simulation",sync:"Healthy",last:"Yesterday",rec:48},
+  {n:"IoT Sensors",st:"Simulation",sync:"Healthy",last:"Live",rec:15},
+  {n:"GIS",st:"Simulation",sync:"Healthy",last:"Today 05:30",rec:9}
+];
+var zones=[
+  {id:"ref",n:"Refinery Area",x:70,y:70,s:"ok",p:74},
+  {id:"tk",n:"Tank Farm",x:420,y:60,s:"warn",p:54},
+  {id:"pl",n:"Pipeline Corridor",x:70,y:230,s:"bad",p:49},
+  {id:"ut",n:"Utility Area",x:300,y:210,s:"warn",p:61},
+  {id:"pr",n:"Process Unit",x:520,y:200,s:"ok",p:69},
+  {id:"el",n:"Electrical Substation",x:680,y:70,s:"warn",p:58},
+  {id:"yd",n:"Construction Yard",x:680,y:250,s:"ok",p:78}
+];
+var kpis={overall:68.4,planned:72.1,actual:68.4,variance:-3.7,critical:12,risks:18,evidence:1284,prod:0.91,health:82};
+var materials=[
+  {id:"V-204",name:"Isolation valve set V-204",po:"PO-11842",req:"2026-08-22",exp:"2026-08-27",recv:"Partial",inst:"0",rem:"8",risk:"Delayed",impact:"CW-PIP-042"},
+  {id:"CS-12",name:"12 in CS pipe",po:"PO-11701",req:"2026-08-10",exp:"2026-08-12",recv:"Yes",inst:"62%",rem:"38%",risk:"On Track",impact:"CW-PIP-042"},
+  {id:"CAB-27",name:"HV cable drums Feeder 27",po:"PO-11910",req:"2026-08-18",exp:"2026-08-21",recv:"Partial",inst:"39%",rem:"61%",risk:"Watch",impact:"EL-CAB-027"},
+  {id:"GRT-04",name:"Epoxy grout P-204",po:"PO-11890",req:"2026-08-16",exp:"2026-08-16",recv:"Yes",inst:"Pending",rem:"100 kg",risk:"On Track",impact:"MEC-P204"}
+];
+var quality=[
+  {id:"IR-441",type:"Weld Inspection",act:"PIP-SP-055",st:"Pending",flag:"AI risk flag"},
+  {id:"IR-442",type:"Concrete Inspection",act:"CIV-FND-122",st:"Passed",flag:""},
+  {id:"NCR-19",type:"NCR",act:"CW-PIP-042",st:"Open",flag:"Joint incomplete"},
+  {id:"PT-08",type:"Pressure Test",act:"PIP-RK-021",st:"Failed",flag:"Retest scheduled"},
+  {id:"PP-102",type:"Punch Point",act:"EL-SUB-018",st:"Open",flag:""}
+];
+var audit=[
+  {user:"Project Control Engineer",action:"Updated Progress",activity:"CW-PIP-042",ts:"18:42",change:"54% → 62%",src:"Field Evidence"},
+  {user:"Site QC",action:"Validated evidence",activity:"CW-PIP-042",ts:"11:05",change:"EV-20400 Validated",src:"Photo"},
+  {user:"Planning Desk",action:"Risk probability increased",activity:"PIP-VAL-042",ts:"09:46",change:"71% → 84%",src:"AI Engine"},
+  {user:"Procurement Team",action:"Action assigned",activity:"CW-PIP-042",ts:"09:50",change:"AC-01 Open",src:"Copilot"}
+];
+
+// STATE
+var viewId="command", charts={}, demoTimer=null, sihTimer=null, paused=false, ganttZoom=1, pvaRange="30";
+
+// AI SIMULATION
+function calculateScheduleVariance(a){return +(a.actual-a.planned).toFixed(1);}
+function calculateProductivity(manpower,qty){return manpower?+(qty/manpower).toFixed(2):0;}
+function calculateRiskScore(p,impact){var m={High:1,Medium:0.7,Low:0.4}; return Math.round(p*(m[impact]||0.5));}
+function auditEvent(action,entity,oldValue,newValue,source){audit.unshift({user:"Project Control Engineer",action:action,activity:entity,ts:new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),change:String(oldValue||"—")+" → "+String(newValue||"—"),src:source||"User Action"});}
+function notify(text,type){notifications.unshift({t:type||"info",text:text,time:new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}); toast(text,type==="critical"?"bad":type==="warn"?"warn":"ok");}
+function calculateRisk(activity){
+  var base=risks.filter(function(r){return r.activity===activity.id;})[0]||{p:30,impact:"Low",delay:1,mit:"Review field constraints"};
+  if(base.baseP===undefined) base.baseP=base.p;
+  if(base.baseDelay===undefined) base.baseDelay=base.delay||1;
+  var material=materials.filter(function(m){return m.impact===activity.id&&(/Delayed|Partial|Watch/i.test(m.risk)||m.recv==="Partial");})[0];
+  var inspection=quality.filter(function(q){return q.act===activity.id&&/Open|Pending|Failed/i.test(q.st);})[0];
+  var variance=Math.max(0,activity.planned-activity.actual), productivity=activity.contractor==="Mega Engineering"?0.89:0.96;
+  var probability=Math.min(96,Math.round(base.baseP+variance*.22+(activity.critical?8:0)+(material?8:0)+(inspection?6:0)+(productivity<.92?5:0)));
+  var score=calculateRiskScore(probability,base.impact);
+  return {score:score,probability:probability,impact:base.impact,severity:score>=75?"CRITICAL":score>=55?"HIGH":score>=35?"MEDIUM":"LOW",delay:Math.max(1,Math.round(base.baseDelay+variance/12)),mit:material?"Expedite "+material.name+" and complete inspection":base.mit,factors:[{n:"Schedule variance",w:Math.min(45,Math.round(variance*1.4))},{n:"Material status",w:material?25:8},{n:"Inspection hold",w:inspection?18:6},{n:"Critical path / other",w:12}]};
+}
+function recalculate(activity){
+  activity.variance=calculateScheduleVariance(activity); activity.critical=activity.status==="Critical"||activity.variance<=-15;
+  var rr=calculateRisk(activity); var existing=risks.filter(function(r){return r.activity===activity.id;})[0];
+  if(existing){existing.p=rr.probability; existing.delay=rr.delay; existing.lvl=rr.severity; existing.impact=rr.impact; existing.mit=rr.mit;}
+  return rr;
+}
+function updateProgress(id,value,source){
+  var activity=activities.filter(function(a){return a.id===id;})[0]; if(!activity) return null;
+  var old=activity.actual; activity.actual=Math.max(0,Math.min(100,Number(value)||0)); recalculate(activity);
+  var avg=activities.reduce(function(s,a){return s+a.actual;},0)/activities.length; kpis.actual=+avg.toFixed(1); kpis.overall=kpis.actual; kpis.variance=+(kpis.actual-kpis.planned).toFixed(1);
+  auditEvent("Progress Updated",id,old+"%",activity.actual+"%",source||"Progress Capture");
+  if(activity.actual<activity.planned) notify(id+" remains below baseline at "+activity.actual+"%.","warn");
+  return activity;
+}
+function evmMetrics(){var pv=kpis.planned,ev=kpis.actual,ac=+(ev+1.4).toFixed(1),cpi=+(ev/ac).toFixed(2),spi=+(ev/pv).toFixed(2),bac=100,eac=+(bac/cpi).toFixed(1);return {pv:pv,ev:ev,ac:ac,cpi:cpi,spi:spi,eac:eac,etc:+(eac-ac).toFixed(1),vac:+(bac-eac).toFixed(1)};}
+function contractorMetrics(c){var list=activities.filter(function(a){return a.contractor===c.name;}),done=list.filter(function(a){return a.status==="Complete"||a.actual>=a.planned;}).length,delayed=list.filter(function(a){return a.actual<a.planned;}).length,adherence=list.length?Math.round(list.reduce(function(s,a){return s+Math.max(0,Math.min(100,100+(a.variance*2)));},0)/list.length):0;return {list:list,done:done,delayed:delayed,adherence:adherence,manpower:Math.round(c.prod*100),overall:Math.round((adherence+c.quality+c.safety+c.prod*100)/4)};}
+function openMaterial(id){var m=materials.filter(function(x){return x.id===id;})[0];if(!m)return;openModal("<h3>"+m.id+" · Material Intelligence</h3><p><b>"+m.name+"</b></p><p>Activity: "+m.impact+" · PO: "+m.po+"<br>Required: "+m.req+" · Expected: "+m.exp+"<br>Received: "+m.recv+" · Installed: "+m.inst+" · Remaining: "+m.rem+"<br>Status: "+chip(m.risk)+"</p><p>Material state contributes to the linked activity risk and delay prediction.</p><button class='btn p' id='materialAct'>View Activity 360</button>");document.getElementById("materialAct").onclick=function(){closeModal();openAct(m.impact);};}
+function applyRecommendation(){var id="AC-REC-"+String(actions.length+1).padStart(2,"0");actions.unshift({id:id,action:"Shift 6 piping workers to North Rack",activity:"CW-PIP-042",owner:"Resource Manager",priority:"High",due:"2026-08-25",status:"Open",ai:true});auditEvent("AI Recommendation Applied",id,"Suggested","Open","Resource Intelligence");notify("Resource allocation updated; "+id+" created.","info");}
+function predictDelay(a){
+  var rr=recalculate(a), v=Math.max(0,a.planned-a.actual);
+  return {probability:rr.probability,confidence:89,days:rr.delay,factors:rr.factors,recommendation:rr.mit};
+}
+function matchEvidenceToActivity(text){
+  var t=String(text||"").toLowerCase();
+  var hit=activities[0];
+  if(t.indexOf("substation")>=0||t.indexOf("cable")>=0) hit=activities.filter(function(a){return a.id==="EL-SUB-018";})[0];
+  else if(t.indexOf("cooling")>=0||t.indexOf("north rack")>=0||t.indexOf("pipe")>=0) hit=activities[0];
+  return {activity:hit,confidence:t.indexOf("cooling")>=0?96:88,location:hit.location,discipline:hit.discipline,progress:hit.actual};
+}
+function generateProjectInsight(){
+  var behind=activities.filter(function(a){return a.actual<a.planned;});
+  var crit=activities.filter(function(a){return a.status==="Critical";});
+  return {behind:behind.length,crit:crit.length,top:activities[0],factors:["Valve delivery delay","Low piping manpower","Inspection hold"]};
+}
+function generateCopilotResponse(q){
+  var x=String(q||"").toLowerCase();
+  var ins=generateProjectInsight();
+  var delayed=activities.filter(function(a){return a.actual<a.planned;}).sort(function(a,b){return a.variance-b.variance;});
+  var critical=activities.filter(function(a){return a.critical;});
+  var delayedMaterials=materials.filter(function(m){return /Delayed|Partial|Watch/i.test(m.risk)||m.recv==="Partial";});
+  var topRisks=activities.map(function(a){return {a:a,r:calculateRisk(a)};}).sort(function(a,b){return b.r.score-a.r.score;});
+  var best=contractors.slice().sort(function(a,b){return b.prod-a.prod;})[0];
+  var wrap=function(ans,ev,conf,act,rel){
+    return "AI-generated execution insight\n\n"+ans+"\n\nEvidence: "+ev+"\nConfidence: "+conf+"%\nRecommended action: "+act+"\nRelated activities: "+rel+"\nHuman approval required before schedule update.\nPrototype Simulation";
+  };
+  if(x.indexOf("material")>=0) return wrap(delayedMaterials.length+" material records need attention: "+delayedMaterials.map(function(m){return m.name+" for "+m.impact;}).join(", ")+".","Material register · PO status",91,"Expedite the earliest required delivery.",delayedMaterials.map(function(m){return m.impact;}).join(", "));
+  if(x.indexOf("health")>=0) return wrap("Project health is "+kpis.health+"/100 with actual progress "+kpis.actual+"% against "+kpis.planned+"% planned. Schedule variance is "+kpis.variance+"% and "+critical.length+" activities are critical.","Live KPI layer",92,"Review the critical path recovery actions.",critical.slice(0,4).map(function(a){return a.id;}).join(", "));
+  if(x.indexOf("delaying")>=0||x.indexOf("behind")>=0||x.indexOf("which activities")>=0)
+    return wrap(delayed.length+" activities are currently behind baseline. The largest gap is "+(delayed[0]?delayed[0].id:"none")+" at "+(delayed[0]?delayed[0].variance:0)+"%. "+critical.length+" are on the critical path.","Live activity progress · schedule variance",89,"Prioritize recovery for "+(delayed[0]?delayed[0].id:"the watchlist"),delayed.slice(0,4).map(function(a){return a.id;}).join(", "));
+  if(x.indexOf("cw-pip")>=0||x.indexOf("explain")>=0||x.indexOf("why")>=0)
+    return wrap("Predictive schedule intelligence for CW-PIP-042: delay probability 78%, expected 6 days.\nFactors: Material 41%, Manpower 27%, Inspection 19%, Weather 13%.","EV-20400, valve hold log, North Rack photos",89,"Expedite valve delivery AC-01.","CW-PIP-042, PIP-VAL-042");
+  if(x.indexOf("critical")>=0)
+    return wrap(critical.length+" critical-path activities: "+critical.map(function(a){return a.id+" ("+predictDelay(a).days+"d forecast)";}).join(", ")+".","Schedule engine · calculated critical flags",91,"Prioritize the highest forecast impact activity.",critical.slice(0,5).map(function(a){return a.id;}).join(", "));
+  if(x.indexOf("contractor")>=0||x.indexOf("underperform")>=0||x.indexOf("productivity")>=0)
+    return wrap("Highest productivity is "+best.name+" at "+best.prod+". Current active exposure is concentrated in "+contractors.slice().sort(function(a,b){return a.prod-b.prod;})[0].name+" packages.","Contractor performance records",88,"Rebalance crew toward the lowest-productivity critical package.",activities.filter(function(a){return a.contractor===best.name;}).slice(0,3).map(function(a){return a.id;}).join(", "));
+  if(x.indexOf("today")>=0||x.indexOf("changed")>=0)
+    return wrap("Today: overall "+kpis.overall+"% vs planned "+kpis.planned+"% (variance "+kpis.variance+"%). Evidence "+kpis.evidence+". Health "+kpis.health+"/100. CW-PIP-042 remains AT RISK at "+activities[0].actual+"%.","Live KPI layer",90,"Review AC-01 and material V-204.","CW-PIP-042");
+  if(x.indexOf("next week")>=0||x.indexOf("predict")>=0)
+    return wrap("Watchlist next week: EL-SUB-018, PIP-UG-016, PL-HDD-002, INS-LP-044 if productivity stays below 0.91.","Float model + 7-day actuals",84,"Pre-assign night shift on EL-SUB-018.","EL-SUB-018, PIP-UG-016");
+  if(x.indexOf("top")>=0||x.indexOf("risks")>=0)
+    return wrap("Top calculated risks: "+topRisks.slice(0,5).map(function(x){return x.a.id+" "+x.r.probability+"%";}).join(", ")+".","Shared activity, material and quality state",87,"Execute the leading risk mitigation.",topRisks.slice(0,4).map(function(x){return x.a.id;}).join(", "));
+  if(x.indexOf("summary")>=0||x.indexOf("executive")>=0)
+    return wrap("OIL INDIA infrastructure execution: health 82, SPI 0.95, CPI 0.98. "+ins.behind+" behind baseline, "+ins.crit+" critical. Highest exposure CW-PIP-042.","Command Center KPIs",92,"Generate executive report.","CW-PIP-042");
+  return wrap("Ask about delay, critical path, contractors, today's change, next-week forecast, top risks or CW-PIP-042. Answers use the local project dataset.","Local demo data",80,"Open Command Center.","CW-PIP-042");
+}
+function generateReport(type){var ins=generateProjectInsight(),a=activities[0],m=evmMetrics(),top=activities.map(function(x){return {a:x,r:calculateRisk(x)};}).sort(function(x,y){return y.r.score-x.r.score;}).slice(0,3);return {title:type||"PROJECT EXECUTION INTELLIGENCE REPORT",project:"Oil India Infrastructure Project",date:new Date().toLocaleString("en-IN"),body:"Prepared by CONSTRULINK AI · Prototype Demonstration.\nHealth "+kpis.health+"/100. Progress "+kpis.overall+"% vs planned "+kpis.planned+"% (variance "+kpis.variance+"%). SPI "+m.spi+" · CPI "+m.cpi+".\n"+ins.behind+" activities behind baseline, "+ins.crit+" on critical path. Highest exposure: "+a.id+" at "+a.actual+"% vs planned "+a.planned+"%.\nTop risks: "+top.map(function(x){return x.a.id+" "+x.r.probability+"%";}).join(", ")+".\nOpen actions: "+actions.filter(function(x){return x.status!=="Done";}).length+". Delayed materials: "+materials.filter(function(x){return /Delayed|Partial|Watch/i.test(x.risk);}).length+". AI recommendations require human approval."};}
+
+// UI helpers
+function hasChart(){return typeof Chart!=="undefined";}
+function killCharts(){Object.keys(charts).forEach(function(k){try{charts[k].destroy();}catch(e){} delete charts[k];});}
+function lineChart(el,labels,series,ymax){
+  if(!el) return;
+  if(hasChart()){
+    try{charts[el.id]=new Chart(el,{type:"line",data:{labels:labels,datasets:series.map(function(s){return {label:s.l,data:s.d,borderColor:s.c,tension:.3,pointRadius:2,fill:false};})},options:{plugins:{legend:{labels:{color:"#93A0B0"}}},scales:{x:{ticks:{color:"#93A0B0"},grid:{color:"rgba(180,198,214,.08)"}},y:{max:ymax||100,ticks:{color:"#93A0B0"},grid:{color:"rgba(180,198,214,.08)"}}}}});}catch(e){}
+  }else{
+    var ctx=el.getContext("2d"); if(!ctx) return;
+    ctx.fillStyle="#93A0B0"; ctx.fillText("Chart.js unavailable — canvas fallback",8,16);
+  }
+}
+function chip(s){
+  var c="info";
+  if(/On Track|Validated|Complete|Resolved|LOW|Connected|Healthy|Done/i.test(s)) c="ok";
+  else if(/Watch|Review|MEDIUM|Ack|Queued/i.test(s)) c="warn";
+  else if(/Critical|HIGH|Open|Hold/i.test(s)) c="bad";
+  return '<span class="chip '+c+'">'+s+"</span>";
+}
+function bar(p){return '<div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div>';}
+function head(t,s,x){return '<div class="ph"><div><span class="tag">AI PROTOTYPE SIMULATION</span><h2>'+t+"</h2><p>"+s+"</p></div><div class='row'>"+(x||"")+"</div></div>";}
+function foot(){return '<div class="foot"><div class="row">'+logoMark()+'<div><b>CONSTRULINK AI</b><br>PLAN • PROVE • PREDICT</div></div><div>SIH26122 · Oil India Limited · NextGen Nexus · Team 17 · Prototype Demonstration</div></div>';}
+function sysbar(){return '<div class="sys" style="margin-bottom:10px"><span>API Simulation — Online</span><span>AI Engine — Online</span><span>Data Pipeline — Healthy</span><span>Evidence Processor — Online</span><span>Schedule Engine — Online</span><span>Last Updated: <b id="lu"></b></span></div>';}
+function toast(m,kind){var t=document.createElement("div"); t.className="toast"+(kind?" "+kind:""); t.textContent=m; document.getElementById("toasts").appendChild(t); setTimeout(function(){t.remove();},3200);}
+function showLoad(msg,fn){var el=document.getElementById("loadov"); el.querySelector(".box").innerHTML='<div class="row">'+logoMark()+'<b>CONSTRULINK AI</b></div><div style="margin-top:10px">'+(msg||"Processing project intelligence…")+'</div>'; el.classList.add("show"); setTimeout(function(){el.classList.remove("show"); if(fn) fn();},700);}
+function sparkSvg(){return '<svg class="spark" viewBox="0 0 72 22"><polyline fill="none" stroke="#3EC8FF" stroke-width="1.6" points="0,16 12,14 24,15 36,10 48,11 60,7 72,8"/></svg>';}
+function kpi(l,v,s,goTo,trend){return '<div class="card kpi" data-go="'+(goTo||"gantt")+'"><div class="l">'+l+'</div><div class="v">'+v+"</div><div class='row'><span class='s'>"+(s||"")+"</span><span class='chip info'>"+(trend||"stable")+"</span></div>"+sparkSvg()+"</div>";}
+function closeModal(){document.getElementById("mbg").classList.remove("show");}
+function openModal(html){document.getElementById("modal").innerHTML=html+'<div class="row" style="margin-top:12px"><button class="btn" id="mx">Close</button></div>'; document.getElementById("mbg").classList.add("show"); document.getElementById("mx").onclick=closeModal;}
+function openDrawer(html){document.getElementById("drawer").innerHTML=html+'<button class="btn" id="dx" style="margin-top:12px">Close</button>'; document.getElementById("dbg").classList.add("show"); document.getElementById("dx").onclick=function(){document.getElementById("dbg").classList.remove("show");};}
+function openAct(id){
+  var a=activities.filter(function(x){return x.id===id;})[0]||activities[0];
+  var pred=predictDelay(a);
+  var ev=evidence.filter(function(e){return e.activity===a.id;});
+  var rk=risks.filter(function(r){return r.activity===a.id;});
+  var ac=actions.filter(function(x){return x.activity===a.id;});
+  var rr=calculateRisk(a), evidenceCount=ev.length, qtyPlanned=186, qtyExecuted=Math.round(186*a.actual/100);
+  var html="<h3>"+a.id+" · Activity 360°</h3><div class='tabs' id='atabs'>"+["Overview","Progress","Evidence","Schedule","Risk","Actions","AI Insight","History"].map(function(t,i){return "<button class='tab"+(i?"":" on")+"' data-atab='"+t+"'>"+t+"</button>";}).join("")+"</div>"+
+    "<div class='atp' data-p='Overview'><p>"+a.name+"</p><p>WBS "+a.wbs+" · "+a.discipline+" · "+a.contractor+" · "+a.location+"</p><p>Baseline "+a.plannedStart+" → "+a.plannedFinish+" · Actual start "+(a.actualStart||"—")+" · Forecast finish "+a.plannedFinish+"</p><p>Planned "+a.planned+"% · Actual "+a.actual+"% · Variance "+a.variance+"%</p><p>Quantity planned "+qtyPlanned+" m · executed "+qtyExecuted+" m · Manpower 18 · Equipment 3 · Evidence "+evidenceCount+" · Risk score "+rr.score+" · Float "+(a.critical?0:2)+" days</p><p>Activity health: "+chip(a.status)+" · Critical path: "+(a.critical?"Yes":"No")+"</p></div>"+
+    "<div class='atp' data-p='Progress' style='display:none'>"+bar(a.actual)+"<p>Planned "+a.planned+"% vs actual "+a.actual+"%</p><label style='display:block;margin-top:10px;color:var(--muted)'>Update actual progress (%)<input id='actProgress' type='number' min='0' max='100' value='"+a.actual+"' style='display:block;width:120px;margin-top:5px;background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:8px'></label><button class='btn p' id='saveActProgress' style='margin-top:8px'>Save Progress</button></div>"+
+    "<div class='atp' data-p='Evidence' style='display:none'>"+(ev.length?ev.map(function(e){return "<div>"+e.id+" · "+e.type+" · "+e.conf+"%</div>";}).join(""):"<div class='empty'>No matching evidence</div>")+"</div>"+
+    "<div class='atp' data-p='Schedule' style='display:none'><p>Critical path: "+(a.critical?"Yes · float 0 days":"No")+"</p><p>Current delay "+pred.days+" days · downstream 3 activities</p></div>"+
+    "<div class='atp' data-p='Risk' style='display:none'>"+(rk.length?rk.map(function(r){return "<p>"+r.title+" · "+r.p+"% · "+r.mit+"</p>";}).join(""):"<p>No open risks</p>")+"<p>Calculated severity: "+rr.severity+" · Expected delay: "+rr.delay+" days · Impact: "+rr.impact+"</p></div>"+
+    "<div class='atp' data-p='Actions' style='display:none'>"+(ac.length?ac.map(function(x){return "<p><b>"+x.id+"</b> · "+x.action+" · "+x.owner+" · "+chip(x.status)+"</p>";}).join(""):"<p>No linked actions</p>")+"<button class='btn p' id='createAct360'>Assign Mitigation Action</button></div>"+
+    "<div class='atp' data-p='History' style='display:none'>"+audit.filter(function(x){return x.activity===a.id;}).map(function(x){return "<p>"+x.ts+" · "+x.action+" · "+x.change+"</p>";}).join("")+"</div>"+
+    "<div class='atp' data-p='AI Insight' style='display:none'><p>Predictive schedule intelligence</p><p>Probability "+pred.probability+"% · Confidence "+pred.confidence+"%</p>"+pred.factors.map(function(f){return "<div>"+f.n+" — "+f.w+"% "+bar(f.w)+"</div>";}).join("")+"<p>Evidence: EV pack · Recommendation: "+(ac[0]?ac[0].action:"Review crew")+"</p><p style='color:var(--muted)'>Human approval required. Prototype Simulation.</p></div>";
+  openDrawer(html);
+  document.querySelectorAll("#atabs .tab").forEach(function(t){t.onclick=function(){
+    document.querySelectorAll("#atabs .tab").forEach(function(x){x.classList.remove("on");}); t.classList.add("on");
+    document.querySelectorAll(".atp").forEach(function(p){p.style.display=p.getAttribute("data-p")===t.getAttribute("data-atab")?"":"none";});
+  };});
+}
+
+function actTable(list){
+  return '<div class="row" style="margin-bottom:8px"><input id="tf" placeholder="Search activities..." style="background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:8px;min-width:200px"><select id="df" class="btn"><option value="">All disciplines</option>'+[].concat(new Set(activities.map(function(a){return a.discipline;}))).map(function(d){return "<option>"+d+"</option>";}).join("")+'</select><select id="cf" class="btn"><option value="">All contractors</option>'+contractors.map(function(c){return "<option>"+c.name+"</option>";}).join("")+'</select><select id="sf" class="btn"><option value="">All status</option><option>Critical</option><option>Watch</option><option>On Track</option><option>Complete</option></select></div><div class="tablew"><table id="at"><thead><tr>'+["Activity ID","WBS","Activity","Discipline","Contractor","Start","Finish","Planned %","Actual %","Variance","Status"].map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr></thead><tbody>"+list.map(function(a){return '<tr data-id="'+a.id+'" data-d="'+a.discipline+'" data-c="'+a.contractor+'" data-s="'+a.status+'"><td>'+a.id+"</td><td>"+a.wbs+"</td><td>"+a.name+"</td><td>"+a.discipline+"</td><td>"+a.contractor+"</td><td>"+a.plannedStart.slice(5)+"</td><td>"+a.plannedFinish.slice(5)+"</td><td>"+a.planned+"</td><td>"+a.actual+"</td><td>"+a.variance+"%</td><td>"+chip(a.status)+"</td></tr>";}).join("")+'</tbody></table></div><div class="empty" id="emptyActs" style="display:none"><b>No matching activities</b><p>Try adjusting your filters.</p></div>';
+}
+
+// PAGES
+var V={};
+V.command=function(){
+  var a=activities[0];
+  return head("PROJECT EXECUTION COMMAND CENTER","From schedule intelligence to field reality.","<button class='btn p' id='sihHero'>START SIH DEMO</button><button class='btn' data-go='gantt'>Explore Project</button>")+sysbar()+
+  '<p class="quote"><b>CONSTRULINK AI</b><br>PLAN → PROVE → PREDICT → ACT<br>Closing the gap between the project plan and what is actually happening on site.</p>'+
+  '<div class="pillars"><div class="pillar"><b>PLAN</b><span>Baseline · WBS · L1–L6</span></div><div class="pillar"><b>PROVE</b><span>Evidence · DPR · Photos</span></div><div class="pillar"><b>PREDICT</b><span>Risk · Delay · Forecast</span></div><div class="pillar"><b>ACT</b><span>Action · Report · Decision</span></div></div>'+
+  '<div class="grid g8" id="kpis">'+kpi("Overall Progress",kpis.overall+"%","Earned execution","pva","-3.7 pts")+kpi("Planned",kpis.planned+"%","Baseline","gantt","stable")+kpi("Actual",kpis.actual+"%","Validated","capture","live")+kpi("Schedule Variance",kpis.variance+"%","SPI 0.95","evm","watch")+kpi("Critical Activities",kpis.critical,"Critical path","gantt","12")+kpi("Open Risks",kpis.risks,"Register","risk","18")+kpi("Evidence",kpis.evidence.toLocaleString(),"Audit trail","evidence","+23")+kpi("Productivity",kpis.prod,"Index","resources","0.91")+"</div>"+
+  '<div class="grid g2" style="margin-top:12px"><div class="card"><div class="row"><svg class="gauge" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="#3EC8FF" stroke-width="10" stroke-dasharray="247" stroke-dashoffset="44" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="800">'+kpis.health+'</text><text x="60" y="76" text-anchor="middle" fill="#8B97A6" font-size="10">Healthy</text></svg><div><b>Execution Health</b><p style="color:var(--muted);font-size:12px;margin:6px 0">Integrated schedule, productivity, quality, safety and evidence coverage. Status: Healthy with watchlist on piping.</p><div style="font-size:12px">Schedule — 78 '+bar(78)+'<br>Productivity — 86 '+bar(86)+'<br>Quality — 89 '+bar(89)+'<br>Safety — 94 '+bar(94)+'<br>Evidence — 81 '+bar(81)+"</div></div></div></div>"+
+  '<div class="card"><b>FIELD ACTIVITY</b><p style="margin-top:8px">'+a.id+' · Pipe Installation</p><p>Progress '+a.actual+'% · Crew 18 · Equipment 3 · Evidence 23</p><p>Status: '+chip("AT RISK")+'</p>'+bar(a.actual)+'<div class="row" style="margin-top:10px"><button class="btn" id="openCW">View Activity</button><button class="btn" data-go="evidence">View Evidence</button><button class="btn" data-go="risk">View Risk</button></div></div></div>'+
+  '<div class="card" style="margin-top:12px"><b>Project timeline</b><div class="tl"><div class="m">Project Start<br>Jan 2026</div><div class="m">Engineering<br>Complete</div><div class="m delay">Procurement<br>Valve lag</div><div class="m now">Construction<br>Current phase</div><div class="m">Commissioning<br>Nov 2026</div><div class="m">Handover<br>Baseline 10 Nov</div></div></div>'+
+  '<div class="card" style="margin-top:12px"><h3>Live construction site</h3><div class="site"><svg viewBox="0 0 900 380" width="100%" height="100%">'+
+  '<rect width="900" height="380" fill="#080C12"/><text x="20" y="22" fill="#3A4654" font-size="9">GRID A-12 · EL +14.200</text>'+
+  '<rect x="40" y="50" width="160" height="90" fill="none" stroke="#5C6B78" class="zhit" data-z="pr"/><text x="50" y="100" fill="#9FE8FF" font-size="11">PROCESS UNIT</text>'+
+  '<rect x="230" y="70" width="18" height="160" fill="#2A3340"/><rect x="270" y="70" width="18" height="160" fill="#2A3340"/><line x1="230" y1="90" x2="400" y2="90" stroke="#3EC8FF" class="prack" style="cursor:pointer"/>'+
+  '<text x="240" y="60" fill="#E07A2F" font-size="10" class="prack" style="cursor:pointer">PIPE RACK</text>'+
+  '<ellipse cx="480" cy="130" rx="36" ry="50" fill="none" stroke="#E8B84A"/><text x="458" y="200" fill="#E8B84A" font-size="10">TANK</text>'+
+  '<path d="M40 280 H360" stroke="#3EC8FF" stroke-dasharray="5 4"/><text x="40" y="300" fill="#3EC8FF" font-size="10">PIPELINE</text>'+
+  '<polygon points="620,220 640,80 660,220" fill="none" stroke="#8A97A6"/><text x="610" y="240" fill="#8A97A6" font-size="10">CRANE</text>'+
+  '<rect x="700" y="60" width="140" height="80" fill="none" stroke="#3EC8FF" class="zhit" data-z="el"/><text x="710" y="105" fill="#9FE8FF" font-size="10">SUBSTATION</text>'+
+  '<circle cx="80" cy="330" r="4" fill="#E07A2F"/><circle cx="96" cy="330" r="4" fill="#E07A2F"/><text x="108" y="334" fill="#8B97A6" font-size="9">CREW</text>'+
+  '<rect x="200" y="318" width="28" height="16" fill="none" stroke="#2BD48A"/><text x="234" y="330" fill="#2BD48A" font-size="9">EX-04</text>'+
+  "</svg></div></div>"+
+  '<div class="card" style="margin-top:12px"><b>Why CONSTRULINK AI?</b><div class="grid g2" style="margin-top:8px;font-size:13px;color:var(--muted)"><div>1. Schedule-linked field evidence</div><div>2. AI activity matching</div><div>3. Planned vs actual intelligence</div><div>4. Early delay prediction</div><div>5. Evidence-backed AI insights</div><div>6. Digital Twin integration</div><div>7. Contractor intelligence</div><div>8. Explainable AI</div><div>9. Automated reporting</div><div>10. Planning-to-execution traceability</div></div></div>'+
+  '<div class="card" style="margin-top:12px"><b>Governance</b><p style="color:var(--muted);margin-top:6px">Role Based Access · Audit Trail · Evidence Traceability · AI Explainability · Data Validation · Human-in-the-loop Approval. AI recommendations require human validation before they update the live schedule.</p></div>'+foot();
+};
+V.bridge=function(){
+  var steps=["PLAN","SCHEDULE","ACTIVITY","FIELD CAPTURE","EVIDENCE","AI MATCH","ACTUAL","VARIANCE","RISK","ACTION","REPORT"];
+  return head("Planning → Execution Intelligence","CONSTRULINK AI closes the gap between what the project planned and what is actually happening on site.")+
+  '<div class="pipe">'+steps.map(function(s,i){return (i?'<div class="arr">→</div>':'')+'<div class="step" data-step="'+s+'"><b>'+s+"</b></div>";}).join("")+'</div><div id="stepBox" class="card" style="margin-top:10px;display:none"></div>'+
+  '<div class="grid g2" style="margin-top:12px"><div class="card"><h3>Linked example</h3><p>WBS: <b>L3.2 — Cooling Water System</b></p><p>Activity: <b>CW-PIP-042</b></p><p>Planned Start: 12 Aug 2026 · Planned Finish: 18 Aug 2026</p><p>Planned Progress: '+activities[0].planned+'% · Actual Progress: '+activities[0].actual+'% · Variance: '+activities[0].variance+'%</p><p>Evidence: 23 photos · AI Confidence: 94%</p><p>Status: '+chip("AT RISK")+'</p><div class="row" style="margin-top:10px"><button class="btn p blue" data-go="linker">Open Activity Linker</button><button class="btn" id="openCW">Activity detail</button></div></div><div class="card"><b>Traceability</b><p style="color:var(--muted);margin-top:8px">Baseline in Primavera/MS Project → WBS L3.2.4 → CW-PIP-042 → field DPR/photo → AI match 96% → human confirm → actual '+activities[0].actual+'% → variance '+activities[0].variance+'% → risk R01 → action AC-01.</p>'+bar(activities[0].actual)+"</div></div>"+foot();
+};
+V.linker=function(){
+  return head("AI Activity Linker","Automatically connect field reports and evidence to the correct schedule activity.")+
+  '<div class="grid g2"><div class="card"><b>Raw field input</b><div class="drop" id="drop"><b>Upload / drag DPR, Excel, PDF, Site Diary, Image, CSV or Text Report</b><p style="color:var(--muted);margin:8px 0">Parsing is simulated locally</p><input type="file" id="upF"></div><textarea id="raw" style="width:100%;min-height:90px;margin-top:10px;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:8px">CW line installation north rack completed approximately 60 percent.</textarea><button class="btn p blue" id="runMatch" style="margin-top:8px">Run AI match</button></div>'+
+  '<div class="card" id="matchOut"><h3>AI-generated execution insight</h3><p style="color:var(--muted)">Run match to interpret Activity Code, WBS, Location, Discipline, Contractor, Date, Progress, Quantity, Manpower, Equipment.</p></div></div>'+foot();
+};
+V.capture=function(){
+  return head("Progress Capture","Field progress, vision analysis and daily progress reports.")+
+  '<div class="tabs"><button class="tab on" data-tab="photo">Photo Capture</button><button class="tab" data-tab="dpr">Daily Progress Report</button></div>'+
+  '<div id="capPhoto" class="grid g2"><div class="card drop">Upload photo<input type="file" accept="image/*" id="phF"><p style="color:var(--muted);margin-top:8px">AI Vision Analysis is simulated</p><button class="btn p" id="anPh">Analyse photo</button></div><div class="card" id="phOut"><b>AI Vision Analysis</b><p style="color:var(--muted);margin-top:8px">Detects construction element, work stage, equipment, manpower, location and visible progress.</p></div></div>'+
+  '<div id="capDpr" class="card" style="display:none"><form class="form" id="dprF"><label>Project<input value="OIL INDIA — INFRASTRUCTURE EXECUTION"></label><label>Date<input type="date" value="2026-08-24"></label><label>Discipline<select>'+["Piping","Civil","Electrical","Mechanical","Instrumentation","HSE"].map(function(d){return "<option>"+d+"</option>";}).join("")+"</select></label><label>Activity<select>"+activities.map(function(a){return "<option>"+a.id+" — "+a.name+"</option>";}).join("")+"</select></label><label>Contractor<select>"+contractors.map(function(c){return "<option>"+c.name+"</option>";}).join("")+"</select></label><label>Manpower<input type='number' value='42'></label><label>Equipment<input value='WD-36, EX-04'></label><label>Quantity Executed<input value='186 m'></label><label>Progress %<input type='number' value='62'></label><label>Weather<input value='Clear, 32°C'></label><label>Delay Reason<input value='Valve delivery hold'></label><label style='grid-column:1/-1'>Remarks<textarea>North rack cooling water line — fabrication complete, erection 62%.</textarea></label></form><button class='btn p' id='subP' style='margin-top:10px'>Submit Progress</button></div>"+foot();
+};
+V.gantt=function(){
+  return head("Schedule / Gantt","Baseline, actual, forecast and critical path. Today: 24 Aug 2026.","<button class='btn' id='zOut' aria-label='Zoom out'>-</button><button class='btn' id='zIn' aria-label='Zoom in'>+</button>")+actTable(activities)+
+  '<div class="card ganttbox" style="margin-top:12px"><div style="min-width:'+(720*ganttZoom)+'px">'+activities.map(function(a,i){
+    var left=8+(i%9)*6; var w=Math.max(14,a.actual*0.55); var col=a.status==="Critical"?"#FF5A5A":a.status==="Watch"?"#E8B84A":"#3EC8FF";
+    return '<div class="ganttrow" title="'+a.id+' planned '+a.planned+'% actual '+a.actual+'%"><div style="font-size:11px">'+a.id+'<br><span style="color:var(--muted)">'+a.name.slice(0,28)+'</span></div><div class="track"><i class="gb" style="left:'+left+'%;width:42%;background:rgba(26,166,224,.28)"></i><i class="gb" style="left:'+(left+1)+'%;width:'+w+'%;background:'+col+'"></i><i class="gb" style="left:'+(left+w+4)+'%;width:10%;background:rgba(232,184,74,.45)"></i><i class="today" style="left:58%"></i></div></div>';
+  }).join("")+'</div><p style="font-size:11px;color:var(--muted);margin-top:8px">Blue baseline · Status actual · Amber forecast · White today marker · Red = critical path</p></div>'+foot();
+};
+V.pva=function(){
+  return head("Planned vs Actual","S-curve, productivity, manpower vs output and quantity execution.","<button class='btn rng' data-r='7'>7 Days</button><button class='btn rng on' data-r='30'>30 Days</button><button class='btn rng' data-r='90'>90 Days</button><button class='btn rng' data-r='P'>Project</button>")+
+  '<div class="grid g2"><div class="card"><b>S-Curve</b><canvas id="scurve" height="140"></canvas></div><div class="card"><b>Productivity Trend</b><canvas id="prodC" height="140"></canvas></div><div class="card"><b>Manpower vs Output</b><canvas id="manC" height="140"></canvas></div><div class="card"><b>Quantity Planned vs Executed</b><canvas id="qtyC" height="140"></canvas></div></div>'+
+  '<div class="card" style="margin-top:12px"><b>Earned value (tooltip formulas)</b><div class="grid g4" style="margin-top:8px"><div title="PV = planned value of work scheduled">PV 72.1</div><div title="EV = earned value of work performed">EV 68.4</div><div title="AC = actual cost (index)">AC 69.8</div><div title="CPI = EV/AC">CPI 0.98</div><div title="SPI = EV/PV">SPI 0.95</div><div title="EAC = BAC/CPI">EAC 1.02×</div><div title="ETC = EAC−AC">ETC residual</div><div title="VAC = BAC−EAC">VAC moderate</div></div><p style="color:var(--muted);margin-top:8px">Status: Schedule Attention · Prototype Simulation</p></div>'+foot();
+};
+V.risk=function(){
+  return head("AI Risk Intelligence","Probability × impact with early warning and recommended mitigation.")+
+  '<div class="grid g3">'+risks.slice(0,3).map(function(r){return '<div class="card"><div class="row">'+chip(r.lvl)+"<b>"+r.activity+"</b></div><p style='margin:8px 0'>"+r.title+"</p><p>Probability: "+r.p+"% · Impact: "+r.impact+"</p><p>Expected Delay: "+r.delay+" days</p><p>Owner: Project Control · Due: 26 Aug 2026 · Status: Open</p><p>Recommended Action: "+r.mit+"</p><p style='color:var(--muted);font-size:11px'>AI Risk Score "+calculateRiskScore(r.p,r.impact)+" · Human approval required</p></div>";}).join("")+"</div>"+
+  '<div class="card" style="margin-top:12px"><b>Risk heatmap — Probability × Impact</b><div class="heat" style="margin-top:8px">'+risks.map(function(r){var sc=calculateRiskScore(r.p,r.impact); var col=sc>=75?"#5a2020":sc>=55?"#5a3a18":sc>=35?"#4a4218":"#1a3a2a"; return '<i data-rk="'+r.id+'" style="background:'+col+'">'+r.activity+"<br>"+sc+"</i>";}).join("")+"</div></div>"+
+  '<div class="card" style="margin-top:12px"><b>Explainability — CW-PIP-042 delay</b><p>Prediction: 6-day delay · Probability: 78% · Confidence: 89%</p><p>Factors: Material Delay 41% · Manpower Shortage 27% · Inspection Hold 19% · Weather 13%</p><p>Supporting evidence: EV-20400, DPR 24 Aug, valve hold log.</p><p style="color:var(--muted)">Human validation required before baseline change. Prototype Simulation.</p></div>'+foot();
+};
+V.copilot=function(){
+  var qs=["What is delaying the project?","Which activities are critical?","Show top risks.","Which contractor is underperforming?","What changed today?","Predict next week's delays.","Generate executive summary.","Explain CW-PIP-042."];
+  return head("CONSTRULINK COPILOT","PROJECT INTELLIGENCE AI — Ask your project data")+
+  '<div class="card"><div class="sug">'+qs.map(function(p){return '<button class="cb copq">'+p+"</button>";}).join("")+'</div><div id="pcop" class="msgs" style="min-height:180px;background:var(--bg3);border-radius:12px"></div><div class="row" style="margin-top:10px"><button class="btn p blue" id="genFromCop">Generate Report</button><button class="btn" id="actFromCop">Create Action</button><button class="btn" data-go="gantt">View Activities</button></div></div>'+foot();
+};
+V.twin=function(){
+  return head("Digital Twin","Interactive 2.5D facility model — not a live BIM engine.","<button class='btn' id='tzIn'>+</button><button class='btn' id='tzOut'>-</button><select id='tf1' class='btn'><option>Progress</option><option>Risk</option><option>Equipment</option><option>Activities</option><option>Evidence</option></select>")+
+  '<div class="grid g2"><div class="site" id="twinBox" style="transform-origin:center"><svg viewBox="0 0 820 380" width="100%" height="100%"><rect width="820" height="380" fill="#080C12"/><polygon class="eqhit" data-e="P-204" points="80,240 160,200 240,240 160,280" fill="#15202C" stroke="#3EC8FF"/><rect class="eqhit" data-e="TK-09" x="300" y="70" width="90" height="120" rx="40" fill="#1A2430" stroke="#E8B84A"/><rect class="eqhit" data-e="MCC-B" x="520" y="60" width="120" height="80" fill="#15202C" stroke="#3EC8FF"/><rect class="eqhit" data-e="CT-01" x="500" y="200" width="140" height="90" fill="#15282A" stroke="#2BD48A"/><path d="M240 240 H500" stroke="#3EC8FF" stroke-dasharray="6 4"/><text x="90" y="250" fill="#9FE8FF" font-size="11">Process / CW</text><text x="310" y="200" fill="#E8B84A" font-size="11">Tank Farm</text><text x="530" y="105" fill="#9FE8FF" font-size="11">Substation</text><text x="520" y="250" fill="#2BD48A" font-size="11">Utility / Cooling</text></svg></div><div class="card" id="eqp"><b>Click equipment</b><p style="color:var(--muted);margin-top:8px">Hover/click objects for simulated metadata. Zoom / pan the container.</p></div></div>'+foot();
+};
+V.contractors=function(){
+  var ranked=contractors.slice().sort(function(a,b){return b.score-a.score;});
+  return head("Contractor Intelligence","Performance ranking across productivity, quality and safety.")+
+  '<div class="tablew"><table id="ct"><thead><tr>'+["Rank","Contractor","Activities","Completed","Delayed","Productivity","Quality","Safety","Overall"].map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr></thead><tbody>"+ranked.map(function(c,i){return '<tr data-c="'+c.id+'"><td>'+(i+1)+"</td><td>"+c.name+"</td><td>"+c.acts+"</td><td>"+c.done+"</td><td>"+c.delayed+"</td><td>"+c.prod+"</td><td>"+c.quality+"</td><td>"+c.safety+"</td><td><b>"+c.score+"</b></td></tr>";}).join("")+"</tbody></table></div>"+foot();
+};
+V.disciplines=function(){
+  var ds=["Civil","Piping","Mechanical","Electrical","Instrumentation","HSE"];
+  return head("Discipline Intelligence","Progress, variance, manpower proxy and critical counts.")+'<div class="grid g3">'+ds.map(function(d){
+    var list=activities.filter(function(a){return a.discipline===d;});
+    var act=list.length?Math.round(list.reduce(function(s,a){return s+a.actual;},0)/list.length):0;
+    var pl=list.length?Math.round(list.reduce(function(s,a){return s+a.planned;},0)/list.length):0;
+    var cr=list.filter(function(a){return a.status==="Critical";}).length;
+    var rk=risks.filter(function(r){return list.some(function(a){return a.id===r.activity;});}).length;
+    return '<div class="card"><b>'+d.toUpperCase()+"</b><p>Progress "+act+"% · Planned "+pl+"% · Variance "+(act-pl)+"%</p><p>Activities "+list.length+" · Critical "+cr+" · Risks "+rk+"</p><p>Manpower proxy "+(12+list.length*3)+" · Productivity "+(0.82+act/400).toFixed(2)+"</p>"+bar(act)+"</div>";
+  }).join("")+"</div>"+foot();
+};
+V.evidence=function(){
+  return head("Evidence Intelligence","Repository with AI verification of match, location and timestamp.")+
+  '<div class="row" style="margin-bottom:10px">'+["All","PHOTO","VIDEO","DPR","PDF","INSPECTION","Drone","IoT"].map(function(t){return '<button class="tab evf'+(t==="All"?" on":"")+'" data-evf="'+t+'">'+t+"</button>";}).join("")+'</div>'+
+  '<div class="grid g3" id="evGrid">'+evidence.map(function(e){return '<div class="card" data-ev="'+e.id+'" data-ty="'+e.type+'"><div style="height:64px;border-radius:8px;background:linear-gradient(135deg,#1a2430,#0e141c);margin-bottom:8px"></div><div class="row"><span class="chip info">'+e.type+"</span>"+chip(e.status)+"</div><b>"+e.id+"</b><p style='font-size:12px;color:var(--muted)'>Activity "+e.activity+" · "+e.date+" · "+e.loc+"<br>Uploader "+e.uploader+" · AI Confidence "+e.conf+"%</p></div>";}).join("")+"</div>"+foot();
+};
+V.alerts=function(){
+  return head("Alert Center","Acknowledge, assign, resolve or snooze intelligent alerts.")+
+  alerts.map(function(a){return '<div class="card" style="margin-bottom:8px"><div class="row">'+chip(a.lvl.toUpperCase())+" <b>"+a.text+"</b> "+chip(a.status)+"</div><p style='margin:8px 0'>"+a.act+"</p><div class='row'><button class='btn' data-al='ack' data-id='"+a.id+"'>Acknowledge</button><button class='btn' data-al='asg' data-id='"+a.id+"'>Assign</button><button class='btn' data-al='res' data-id='"+a.id+"'>Resolve</button><button class='btn' data-al='snz' data-id='"+a.id+"'>Snooze</button></div></div>";}).join("")+foot();
+};
+V.actions=function(){
+  return head("Action Management","Tracker for recommended and assigned execution actions.")+
+  '<div class="tablew"><table id="actn"><thead><tr>'+["Action","Activity","Owner","Priority","Due Date","Status","AI Recommendation",""].map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr></thead><tbody>"+actions.map(function(a){return "<tr><td>"+a.action+"</td><td>"+a.activity+"</td><td>"+a.owner+"</td><td>"+chip(a.priority)+"</td><td>"+a.due+"</td><td>"+chip(a.status)+"</td><td>"+(a.ai?"Yes":"No")+'</td><td><button class="btn" data-ax="asg">Assign</button> <button class="btn" data-ax="done">Complete</button> <button class="btn" data-ax="esc">Escalate</button> <button class="btn" data-ax="snz">Snooze</button></td></tr>';}).join("")+"</tbody></table></div>"+foot();
+};
+V.reports=function(){
+  var types=["Daily Progress Report","Weekly Project Report","Executive Dashboard","Risk Report","Schedule Report","Contractor Report","AI Intelligence Report"];
+  return head("Reports","Local preview, print and CSV — no server-side PDF engine.")+
+  '<div class="row" style="margin-bottom:10px">'+types.map(function(t){return '<button class="tab rtype">'+t+"</button>";}).join("")+"</div>"+
+  '<div class="row"><button class="btn p" id="genR">Generate Report</button><button class="btn" id="prevR">Preview</button><button class="btn" id="pdfR">Export PDF</button><button class="btn" id="csvR">Export CSV</button><button class="btn" id="prtR">Print</button></div><p style="color:var(--muted);margin-top:8px;font-size:12px">Export PDF opens the browser print dialog. CSV downloads activity actuals.</p>'+foot();
+};
+V.sources=function(){
+  return head("Data Sources","Integration center for schedule, field and sensor feeds.")+
+  '<div class="row" style="margin-bottom:10px"><button class="btn p" id="impS">Import Schedule</button><button class="btn" id="upD">Upload DPR</button><button class="btn" id="syncD">Sync Data</button></div>'+
+  '<div class="tablew"><table><thead><tr><th>Source</th><th>Status</th><th>Sync</th><th>Last Sync</th><th>Records</th></tr></thead><tbody>'+sources.map(function(s){return "<tr><td>"+s.n+"</td><td>"+chip(s.st)+"</td><td>"+chip(s.sync)+"</td><td>"+s.last+"</td><td>"+s.rec.toLocaleString()+"</td></tr>";}).join("")+"</tbody></table></div>"+foot();
+};
+V.settings=function(){
+  return head("Settings","Project, AI, notifications, roles and theme.")+
+  '<div class="grid g2"><div class="card"><b>Project Configuration</b><p>OIL INDIA — INFRASTRUCTURE PROJECT<br>Package: Cooling Water + Offsites<br>Baseline: Primavera P6 import (simulation)</p></div><div class="card"><b>AI Configuration</b><p>Confidence lock: 80%<br>Human-in-the-loop: Required below lock<br>Engine: Prototype Simulation</p></div><div class="card"><b>Notification Preferences</b><p>Critical path · Material risk · Evidence · Completions</p></div><div class="card"><b>User Roles</b><p>Project Control Engineer · Planning · Site QC · Procurement (demo)</p></div><div class="card"><b>Theme</b><button class="btn" id="th2">Toggle light / dark</button></div><div class="card"><b>System Information</b><p>SIH26122 · Oil India Limited · NextGen Nexus · Team 17<br>CONSTRULINK AI prototype · Smart India Hackathon 2026</p></div></div>'+foot();
+};
+V.overview=function(){return V.command();};
+V.analytics=function(){return V.pva();};
+V.evm=function(){var m=evmMetrics();return head("Earned Value Management","PV, EV, AC, CPI, SPI, EAC, ETC, VAC — formulas on hover.")+'<div class="grid g4">'+[["PV",String(m.pv),"PV = planned value"],["EV",String(m.ev),"EV = earned value"],["AC",String(m.ac),"AC = actual cost index"],["CPI",String(m.cpi),"CPI = EV/AC"],["SPI",String(m.spi),"SPI = EV/PV"],["EAC",String(m.eac),"EAC = BAC/CPI"],["ETC",String(m.etc),"ETC = EAC−AC"],["VAC",String(m.vac),"VAC = BAC−EAC"]].map(function(x){return '<div class="card kpi" title="'+x[2]+'"><div class="l">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="s">'+x[2]+'</div></div>';}).join("")+'</div><p class="quote" style="margin-top:12px">Schedule Performance: SPI '+m.spi+' · Cost Performance: CPI '+m.cpi+'. Human approval required before re-baseline. Prototype Simulation.</p>'+foot();};
+V.delay=function(){
+  var crit=activities.filter(function(a){return a.status==="Critical";});
+  return head("Delay Forecast + Critical Path","Predictive schedule intelligence from the shared activity set.")+
+  '<div class="card" style="margin-bottom:12px"><b>CRITICAL PATH MONITOR</b>'+crit.map(function(a){var p=predictDelay(a); return '<div class="card" style="margin-top:8px"><b>'+a.id+'</b> Float: '+(a.critical?0:2)+' days · Current delay: '+p.days+' days · Downstream: 3 activities · Potential project impact: 6 days<br>Delay probability '+p.probability+'% · Confidence '+p.confidence+'%'+p.factors.map(function(f){return '<div>'+f.n+' '+f.w+'% '+bar(f.w)+'</div>';}).join("")+"</div>";}).join("")+"</div>"+foot();
+};
+V.map=function(){return head("Location Intelligence","Simulated site coordinates — click a zone.")+'<div class="site"><svg viewBox="0 0 860 360" width="100%" height="360">'+zones.map(function(z){var col=z.s==="ok"?"#2BD48A":z.s==="warn"?"#E8B84A":"#FF5A5A"; return '<g class="zhit" data-z="'+z.id+'" style="cursor:pointer"><rect x="'+z.x+'" y="'+z.y+'" width="150" height="70" rx="10" fill="#121821" stroke="'+col+'"/><text x="'+(z.x+12)+'" y="'+(z.y+40)+'" fill="#E8EEF4" font-size="11">'+z.n+' · '+z.p+'%</text></g>';}).join("")+"</svg></div>"+foot();};
+V.resources=function(){return head("Resource Optimization Center","Manpower, equipment, utilization, idle time and shortage signals.")+'<div class="grid g4">'+kpi("Manpower utilization","91.4%","391 / 428 deployed","contractors")+kpi("Equipment utilization","84%","Idle time 6%","twin")+kpi("Material cover","62%","V-204 watch","materials")+kpi("Crew productivity",String(kpis.prod),"North Rack lag","gantt")+'</div><div class="card" style="margin-top:12px"><b>AI RESOURCE RECOMMENDATION</b><p>Shift 6 piping workers from Zone B to North Rack to recover approximately 1.5 days.</p><p>Shortage: North Rack piping · Zone: North Rack · Human approval required.</p><p style="color:var(--muted)">AI Prototype Simulation · Confidence 82%</p><div class="row"><button class="btn p" id="applyRec">Apply Recommendation</button><button class="btn" id="rejectRec">Reject</button></div></div>'+foot();};
+V.materials=function(){return head("Material Control","PO, required vs expected, installed vs remaining.")+'<div class="tablew"><table><thead><tr>'+["Material","PO","Required","Expected","Received","Installed","Remaining","Risk","Impact"].map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr></thead><tbody>"+materials.map(function(m){return "<tr><td>"+m.name+"</td><td>"+m.po+"</td><td>"+m.req+"</td><td>"+m.exp+"</td><td>"+m.recv+"</td><td>"+m.inst+"</td><td>"+m.rem+"</td><td>"+chip(m.risk)+"</td><td>"+m.impact+"</td></tr>";}).join("")+"</tbody></table></div>"+foot();};
+V.quality=function(){return head("Quality Control","IR, NCR, punch, tests — AI risk flags.")+'<div class="grid g3">'+quality.map(function(q){return '<div class="card"><b>'+q.id+'</b> '+chip(q.st)+'<p>'+q.type+' · '+q.act+'</p><p style="color:var(--muted)">'+q.flag+'</p></div>';}).join("")+"</div>"+foot();};
+V.hse=function(){return head("HSE Command Center","Observations, PTW, PPE and high-risk work.")+'<div class="grid g4">'+kpi("Safety observations","128","7-day trend +4","hse")+kpi("Near miss","3","Open","hse")+kpi("Incident","0","YTD")+kpi("PPE compliance","96%","Healthy")+kpi("PTW open","14","HSE-PTW-003","gantt")+kpi("High-risk acts","4","Critical path","delay")+'</div><div class="card" style="margin-top:12px"><canvas id="hseC" height="100"></canvas></div>'+foot();};
+V.audit=function(){return head("System Audit Trail","Who changed what, on which activity, from which source.")+'<div class="tablew"><table><thead><tr>'+["User","Action","Activity","Timestamp","Change","Source"].map(function(h){return "<th>"+h+"</th>";}).join("")+"</tr></thead><tbody>"+audit.map(function(a){return "<tr><td>"+a.user+"</td><td>"+a.action+"</td><td>"+a.activity+"</td><td>"+a.ts+"</td><td>"+a.change+"</td><td>"+a.src+"</td></tr>";}).join("")+"</tbody></table></div>"+foot();};
+
+// PHASE 3 DATA-DRIVEN MODULES
+V.materials=function(){return head("Material Control Center","PO, quantities, delivery risk and affected activities.")+"<div class='tablew'><table><thead><tr><th>Material ID</th><th>Description</th><th>Activity</th><th>PO</th><th>Required</th><th>Expected</th><th>Received</th><th>Installed</th><th>Remaining</th><th>Status</th><th>Risk</th></tr></thead><tbody>"+materials.map(function(m){return "<tr data-material='"+m.id+"'><td>VAL-"+m.id+"</td><td>"+m.name+"</td><td>"+m.impact+"</td><td>"+m.po+"</td><td>"+m.req+"</td><td>"+m.exp+"</td><td>"+m.recv+"</td><td>"+m.inst+"</td><td>"+m.rem+"</td><td>"+chip(m.risk)+"</td><td>"+chip(m.risk==="Delayed"?"HIGH":"MEDIUM")+"</td></tr>";}).join("")+"</tbody></table></div>"+foot();};
+V.contractors=function(){var ranked=contractors.slice().sort(function(a,b){return contractorMetrics(b).overall-contractorMetrics(a).overall;});return head("Contractor Intelligence","Calculated performance from shared activities.")+"<div class='tablew'><table id='ct'><thead><tr><th>Rank</th><th>Contractor</th><th>Adherence</th><th>Productivity</th><th>Quality</th><th>Safety</th><th>Manpower Efficiency</th><th>Delayed</th><th>Completed</th><th>Overall</th></tr></thead><tbody>"+ranked.map(function(c,i){var m=contractorMetrics(c);return "<tr data-c='"+c.id+"'><td>"+(i+1)+"</td><td>"+c.name+"</td><td>"+m.adherence+"%</td><td>"+c.prod+"</td><td>"+c.quality+"</td><td>"+c.safety+"</td><td>"+m.manpower+"%</td><td>"+m.delayed+"</td><td>"+m.done+"</td><td><b>"+m.overall+"</b></td></tr>";}).join("")+"</tbody></table></div>"+foot();};
+V.quality=function(){return head("Quality Control Center","IR, ITP, NCR, punch points and test evidence.")+"<div class='grid g3'>"+quality.map(function(q){return "<div class='card' data-qid='"+q.id+"'><b>"+q.id+"</b> "+chip(q.st)+"<p>"+q.type+" · Activity "+q.act+"</p><p>ITP / Test Report</p><p style='color:var(--muted)'>"+(q.flag||"No exception")+"</p><button class='btn'>View Inspection</button></div>";}).join("")+"</div>"+foot();};
+V.hse=function(){var high=activities.filter(function(a){return a.critical||calculateRisk(a).severity==="CRITICAL";});return head("HSE Command Center","Safety score, observations, permits, PPE and high-risk work.")+"<div class='grid g4'>"+kpi("Safety score","94 / 100","Healthy","hse")+kpi("Observations","128","7-day trend","hse")+kpi("Near miss","3","Open","hse")+kpi("Incidents","0","YTD")+kpi("PPE compliance","96%","Healthy")+kpi("PTW open","14","HSE-PTW-003","gantt")+"</div><div class='card' style='margin-top:12px'><b>HIGH-RISK ACTIVITIES</b><div class='grid g3' style='margin-top:8px'>"+high.slice(0,6).map(function(a){return "<button class='btn' data-hse='"+a.id+"'>"+a.id+" · "+calculateRisk(a).severity+" · "+predictDelay(a).days+"d</button>";}).join("")+"</div></div>"+foot();};
+V.evidence=function(){return head("Evidence Center","Searchable field evidence with verification, matching and vision actions.")+"<div class='row' style='margin-bottom:10px'><input id='evSearch' placeholder='Search evidence, activity, location...' style='background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:260px><select id='evStatus' class='btn'><option value=''>All verification</option><option>Validated</option><option>Verified</option><option>Review</option></select></div><div class='grid g3' id='evGrid'>"+evidence.map(function(e){return "<div class='card evCard' data-ev='"+e.id+"' data-status='"+e.status+"'><div style='height:64px;border-radius:8px;background:linear-gradient(135deg,#1a2d37,#0e141c);margin-bottom:8px'></div><div class='row'>"+chip(e.type)+chip(e.status)+"</div><b>"+e.id+"</b><p>Activity "+e.activity+" · "+e.loc+"<br>"+e.date+" · "+e.uploader+"<br>AI Confidence "+e.conf+"%</p><div class='row'><button class='btn' data-evview='"+e.id+"'>View</button><button class='btn' data-evverify='"+e.id+"'>Verify</button><button class='btn' data-evlink='"+e.id+"'>Link</button><button class='btn' data-evreject='"+e.id+"'>Reject</button></div></div>";}).join("")+"</div>"+foot();};
+V.delay=function(){var crit=activities.filter(function(a){return a.critical;});return head("Critical Path Monitor","Float, current delay, forecast impact and downstream dependencies.")+"<div class='card'><div class='pipe'>"+crit.slice(0,4).map(function(a,i){return (i?'<div class="arr">↓</div>':'')+"<button class='step' data-cp='"+a.id+"'><b>"+a.id+"</b><br>Float: "+(a.critical?0:2)+"d · Forecast: "+predictDelay(a).days+"d</button>";}).join("")+"</div></div><div class='grid g2' style='margin-top:12px'>"+crit.map(function(a){var p=predictDelay(a);return "<div class='card'><b>"+a.id+"</b><p>Duration: 7 days · Float: "+(a.critical?0:2)+" days</p><p>Current delay: "+p.days+" days · Forecast delay: "+p.days+" days</p><p>Downstream: 3 activities · Project impact: "+p.days+" days</p><p>Probability: "+p.probability+"% · Confidence: "+p.confidence+"%</p></div>";}).join("")+"</div>"+foot();};
+// NAVIGATION
+function renderNav(active){
+  document.getElementById("nav").innerHTML=NAV.map(function(g){
+    return '<div class="ng">'+g[0]+"</div>"+g[1].map(function(it){return '<button class="ni'+(it[0]===active?" on":"")+'" data-go="'+it[0]+'">'+it[1]+" <span>"+it[2]+"</span></button>";}).join("");
+  }).join("");
+}
+function bindFilters(){
+  function filt(){
+    var q=(document.getElementById("tf")||{}).value||""; q=q.toLowerCase();
+    var d=(document.getElementById("df")||{}).value||"";
+    var c=(document.getElementById("cf")||{}).value||"";
+    var s=(document.getElementById("sf")||{}).value||"";
+    document.querySelectorAll("#at tbody tr").forEach(function(tr){
+      var show=(!q||tr.textContent.toLowerCase().indexOf(q)>=0)&&(!d||tr.getAttribute("data-d")===d)&&(!c||tr.getAttribute("data-c")===c)&&(!s||tr.getAttribute("data-s")===s);
+      tr.style.display=show?"":"none";
+    });
+    var vis=document.querySelectorAll("#at tbody tr:not([style*='none'])").length;
+    var empty=document.getElementById("emptyActs");
+    if(empty) empty.style.display=vis? "none":"block";
+  }
+  ["tf","df","cf","sf"].forEach(function(id){var el=document.getElementById(id); if(el) el.oninput=el.onchange=filt;});
+  document.querySelectorAll("#at th").forEach(function(th,i){th.onclick=function(){var tb=document.querySelector("#at tbody"); if(!tb) return; var rows=[].slice.call(tb.rows); rows.sort(function(a,b){return a.cells[i].innerText.localeCompare(b.cells[i].innerText,"en",{numeric:true});}); rows.forEach(function(r){tb.appendChild(r);});};});
+  document.querySelectorAll("#at tbody tr").forEach(function(tr){tr.onclick=function(){openAct(tr.getAttribute("data-id"));};});
+}
+function bind(){
+  var view=document.getElementById("view");
+  var lu=document.getElementById("lu"); if(lu) lu.textContent=new Date().toLocaleTimeString("en-IN");
+  if(viewId==="command") view.insertAdjacentHTML("beforeend","<div class='grid g2' id='commandIntel' style='margin-top:12px'><div class='card'><b>TOP 5 PROJECT RISKS</b>"+activities.map(function(a){return {a:a,r:calculateRisk(a)};}).sort(function(x,y){return y.r.score-x.r.score;}).slice(0,5).map(function(x){return "<p style='margin-top:8px'><button class='btn' data-cp='"+x.a.id+"'>"+x.a.id+" · "+x.r.severity+" · "+x.r.probability+"%</button></p>";}).join("")+"</div><div class='card'><b>TODAY'S PROJECT CHANGES</b><p style='margin-top:10px'>CW-PIP-042: 54% → "+activities[0].actual+"%</p><p>Material: V-204 delayed · Evidence: +"+evidence.filter(function(e){return e.activity==='CW-PIP-042';}).length+" linked</p><p>Actions: "+actions.filter(function(a){return a.activity==='CW-PIP-042'&&a.status!=='Done';}).length+" open · Risk: "+calculateRisk(activities[0]).severity+"</p><button class='btn p' data-go='actions'>Open AI Action Board</button></div></div>");
+  view.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
+  view.querySelectorAll(".zhit").forEach(function(z){z.addEventListener("click",function(){
+    var id=z.getAttribute("data-z"); var zn=zones.filter(function(x){return x.id===id;})[0];
+    openModal("<h3>"+zn.n+"</h3><p>Progress "+zn.p+"%</p><p>Status marker: "+zn.s+"</p><p>Linked activities and evidence load from the execution layer (simulation).</p>");
+  });});
+  view.querySelectorAll("[data-step]").forEach(function(s){s.onclick=function(){
+    view.querySelectorAll(".step").forEach(function(x){x.classList.remove("on");}); s.classList.add("on");
+    var box=document.getElementById("stepBox"); box.style.display="block";
+    box.innerHTML="<b>"+s.getAttribute("data-step")+"</b><p style='margin-top:8px;color:var(--muted)'>This node in PLAN → ACTUAL → EVIDENCE → ANALYSIS → RISK → DECISION → REPORT. Example activity CW-PIP-042 carries 23 photos, 94% AI confidence, variance -18%.</p>";
+  };});
+  var oc=document.getElementById("openCW"); if(oc) oc.onclick=function(){openAct("CW-PIP-042");};
+  var rm=document.getElementById("runMatch"); if(rm) rm.onclick=runMatch;
+  var drop=document.getElementById("drop"); if(drop){drop.ondragover=function(e){e.preventDefault();}; drop.ondrop=function(e){e.preventDefault(); runMatch();};}
+  var up=document.getElementById("upF"); if(up) up.onchange=runMatch;
+  view.querySelectorAll("[data-tab]").forEach(function(t){t.onclick=function(){
+    view.querySelectorAll("[data-tab]").forEach(function(x){x.classList.remove("on");}); t.classList.add("on");
+    var photo=t.getAttribute("data-tab")==="photo";
+    document.getElementById("capPhoto").style.display=photo?"grid":"none";
+    document.getElementById("capDpr").style.display=photo?"none":"block";
+  };});
+  var an=document.getElementById("anPh"); if(an) an.onclick=function(){
+    document.getElementById("phOut").innerHTML="<b>AI Vision Analysis</b><p>Detected: <b>Pipe Rack Installation</b></p><p>Work stage: erection / alignment</p><p>Equipment: WD-36 visible</p><p>Manpower: ~12 in frame</p><p>Location: North Rack</p><p>Estimated Progress: <b>64%</b></p><p>Confidence: <b>91%</b></p><p style='color:var(--muted)'>Prototype simulation</p><button class='btn p' id='toL2'>Send to Linker</button>";
+    document.getElementById("toL2").onclick=function(){go("linker");};
+    toast("Vision analysis complete (simulation).");
+  };
+  var sp=document.getElementById("subP"); if(sp) sp.onclick=function(e){e.preventDefault(); var sel=document.querySelector("#dprF select"), id=sel?sel.value.split(" ")[0]:"CW-PIP-042", prog=document.querySelector("#dprF input[type='number'][value='62']"); updateProgress(id,prog?prog.value:62,"DPR Capture"); notify(id+" progress submitted and recalculated.","info");};
+  var saveAct=document.getElementById("saveActProgress"); if(saveAct) saveAct.onclick=function(){var input=document.getElementById("actProgress"), updated=updateProgress((document.querySelector("#atabs")||{}).getAttribute?document.querySelector("#atabs").parentElement.querySelector("h3").textContent.split(" ")[0]:"CW-PIP-042",input.value,"Activity 360"); if(updated){notify(updated.id+" progress updated to "+updated.actual+"%.","info"); openAct(updated.id);}};
+  var createAct=document.getElementById("createAct360"); if(createAct) createAct.onclick=function(){var id="AC-"+String(actions.length+1).padStart(2,"0"); actions.unshift({id:id,action:"Execute calculated risk mitigation",activity:(document.querySelector("#atabs")||{}).parentElement.querySelector("h3").textContent.split(" ")[0],owner:"Project Control",priority:"High",due:"2026-08-26",status:"Open",ai:true}); auditEvent("Action Created",id,"—","Open","Activity 360"); notify(id+" created from activity risk recommendation.","info");};
+  var zi=document.getElementById("zIn"); if(zi) zi.onclick=function(){ganttZoom=Math.min(2,ganttZoom+0.2); go("gantt");};
+  var zo=document.getElementById("zOut"); if(zo) zo.onclick=function(){ganttZoom=Math.max(0.7,ganttZoom-0.2); go("gantt");};
+  view.querySelectorAll(".rng").forEach(function(b){b.onclick=function(){pvaRange=b.getAttribute("data-r"); view.querySelectorAll(".rng").forEach(function(x){x.classList.remove("on");}); b.classList.add("on"); paintPva();};});
+  view.querySelectorAll(".copq").forEach(function(b){b.onclick=function(){var box=document.getElementById("pcop"); box.innerHTML+='<div class="msg">'+b.textContent+'</div><div class="msg bot">'+generateCopilotResponse(b.textContent).replace(/\n/g,"<br>")+"</div>";};});
+  var gfc=document.getElementById("genFromCop"); if(gfc) gfc.onclick=function(){go("reports"); setTimeout(showReport,200);};
+  var afc=document.getElementById("actFromCop"); if(afc) afc.onclick=function(){toast("Action AC-01 queued for Procurement Team."); go("actions");};
+  view.querySelectorAll(".eqhit").forEach(function(g){g.style.cursor="pointer"; g.addEventListener("click",function(){showEq(g.getAttribute("data-e"));}); g.addEventListener("mouseenter",function(){g.setAttribute("opacity","0.85");}); g.addEventListener("mouseleave",function(){g.setAttribute("opacity","1");});});
+  document.querySelectorAll("#ct tbody tr").forEach(function(tr){tr.onclick=function(){var c=contractors.filter(function(x){return x.id===tr.getAttribute("data-c");})[0]; openModal("<h3>"+c.name+"</h3><p>Overall "+c.score+" · Productivity "+c.prod+" · Quality "+c.quality+" · Safety "+c.safety+"</p><p>Activities "+c.acts+" · Completed "+c.done+" · Delayed "+c.delayed+"</p>");};});
+  view.querySelectorAll("[data-ev]").forEach(function(c){c.onclick=function(){var e=evidence.filter(function(x){return x.id===c.getAttribute("data-ev");})[0]; openModal("<h3>"+e.id+"</h3><p>"+e.type+" · "+e.activity+"</p><p>Evidence Match: 94%</p><p>Activity Match: Confirmed</p><p>Location Match: Confirmed</p><p>Timestamp: Verified</p><p>AI Confidence "+e.conf+"% · "+e.status+"</p>");};});
+  view.querySelectorAll("[data-al]").forEach(function(b){b.onclick=function(){var id=b.getAttribute("data-id"), action=b.getAttribute("data-al"), item=alerts.filter(function(x){return x.id===id;})[0]; var m={ack:"Acknowledged",asg:"Assigned to Project Control Engineer",res:"Resolved",snz:"Snoozed 4 hours"}; if(item){item.status=action==="res"?"Resolved":action==="ack"?"Ack":action==="snz"?"Snoozed":"Assigned";} toast(m[action]); if(action==="ack"||action==="res") go("alerts");};});
+  view.querySelectorAll(".rtype").forEach(function(b){b.onclick=function(){view.querySelectorAll(".rtype").forEach(function(x){x.classList.remove("on");}); b.classList.add("on");};});
+  var gr=document.getElementById("genR"); if(gr) gr.onclick=showReport;
+  var pr=document.getElementById("prevR"); if(pr) pr.onclick=showReport;
+  var pdf=document.getElementById("pdfR"); if(pdf) pdf.onclick=function(){showReport(); setTimeout(function(){window.print();},250);};
+  var csvb=document.getElementById("csvR"); if(csvb) csvb.onclick=exportCSV;
+  var pt=document.getElementById("prtR"); if(pt) pt.onclick=function(){window.print();};
+  var im=document.getElementById("impS"); if(im) im.onclick=function(){toast("Schedule import simulated — 4,286 activities indexed.");};
+  var ud=document.getElementById("upD"); if(ud) ud.onclick=function(){toast("DPR uploaded — routed to Activity Linker."); go("linker");};
+  var sd=document.getElementById("syncD"); if(sd) sd.onclick=function(){toast("Data pipeline sync complete (simulation).");};
+  var th=document.getElementById("th2"); if(th) th.onclick=toggleTheme;
+  var sh=document.getElementById("sihHero"); if(sh) sh.onclick=startSihDemo;
+  view.querySelectorAll(".prack").forEach(function(el){el.addEventListener("click",function(){openAct("CW-PIP-042");});});
+  view.querySelectorAll("[data-rk]").forEach(function(el){el.onclick=function(){var r=risks.filter(function(x){return x.id===el.getAttribute("data-rk");})[0]; openModal("<h3>"+r.activity+"</h3><p>"+r.title+"</p><p>Probability "+r.p+"% · Impact "+r.impact+" · Delay "+r.delay+"d</p><p>Owner: Project Control · Due 26 Aug 2026 · Status Open</p><p>Mitigation: "+r.mit+"</p><p>AI recommendation: "+r.mit+"</p>");};});
+  view.querySelectorAll("[data-cp]").forEach(function(b){b.onclick=function(){openAct(b.getAttribute("data-cp"));};});
+  view.querySelectorAll("[data-material]").forEach(function(r){r.onclick=function(){openMaterial(r.getAttribute("data-material"));};});
+  view.querySelectorAll("[data-hse]").forEach(function(b){b.onclick=function(){openAct(b.getAttribute("data-hse"));};});
+  view.querySelectorAll("[data-qid]").forEach(function(c){c.onclick=function(){var q=quality.filter(function(x){return x.id===c.getAttribute("data-qid");})[0];openModal("<h3>"+q.id+" · Inspection Detail</h3><p>Type: "+q.type+" · Activity: "+q.act+"</p><p>Status: "+chip(q.st)+"</p><p>ITP / Test Report: linked · Exception: "+(q.flag||"None")+"</p><p>Inspection state contributes to calculated activity risk.</p>");};});
+  var ar=document.getElementById("applyRec"); if(ar) ar.onclick=function(){applyRecommendation();}; var rrj=document.getElementById("rejectRec"); if(rrj) rrj.onclick=function(){auditEvent("AI Recommendation Rejected","Resource Allocation","Suggested","Rejected","Resource Intelligence");notify("Resource recommendation rejected.","warn");};
+  var es=document.getElementById("evSearch"), est=document.getElementById("evStatus"); if(es&&est) es.oninput=est.onchange=function(){var q=(es.value||"").toLowerCase(),s=est.value;document.querySelectorAll(".evCard").forEach(function(c){c.style.display=(!q||c.textContent.toLowerCase().indexOf(q)>=0)&&(!s||c.getAttribute("data-status")===s)?"":"none";});};
+  view.querySelectorAll("[data-evview]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var ev=evidence.filter(function(x){return x.id===b.getAttribute("data-evview");})[0];openModal("<h3>"+ev.id+" · AI Vision Inspection</h3><p>Detected Object: Pipe Rack Installation<br>Construction Stage: Erection / alignment<br>Estimated Progress: 64%<br>Detected Issue: Incomplete joint<br>Severity: Medium<br>Confidence: "+ev.conf+"%</p><p>Recommendation: Complete joint inspection before next activity.</p><p>AI Prototype Simulation · Human approval required.</p><button class='btn p' id='sendInspection'>Send to Inspection</button><button class='btn' id='acceptInsight'>Accept Insight</button>");document.getElementById("sendInspection").onclick=function(){quality.unshift({id:"IR-AI-"+ev.id,type:"AI Vision Inspection",act:ev.activity,st:"Pending",flag:"Incomplete joint"});actions.unshift({id:"AC-AI-"+ev.id,action:"Complete joint inspection",activity:ev.activity,owner:"QA/QC",priority:"High",due:"2026-08-25",status:"Open",ai:true});auditEvent("Inspection Created",ev.id,"—","Pending","AI Vision");notify("AI inspection created for "+ev.activity,"info");};document.getElementById("acceptInsight").onclick=function(){auditEvent("AI Insight Accepted",ev.id,"Suggested","Accepted","AI Vision");notify("AI vision insight accepted for "+ev.activity,"info");};};});
+  view.querySelectorAll("[data-evverify]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var ev=evidence.filter(function(x){return x.id===b.getAttribute("data-evverify");})[0];if(ev){var old=ev.status;ev.status="Verified";auditEvent("Evidence Verified",ev.id,old,"Verified","Evidence Center");notify(ev.id+" verified.","info");}};});
+  view.querySelectorAll("[data-evlink]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var ev=evidence.filter(function(x){return x.id===b.getAttribute("data-evlink");})[0];openAct(ev.activity);};});
+  view.querySelectorAll("[data-evreject]").forEach(function(b){b.onclick=function(e){e.stopPropagation();var ev=evidence.filter(function(x){return x.id===b.getAttribute("data-evreject");})[0];if(ev){ev.status="Rejected";auditEvent("Evidence Rejected",ev.id,"Review","Rejected","Evidence Center");notify(ev.id+" rejected.","warn");}};});
+  view.querySelectorAll(".evf").forEach(function(b){b.onclick=function(){
+    view.querySelectorAll(".evf").forEach(function(x){x.classList.remove("on");}); b.classList.add("on");
+    var f=b.getAttribute("data-evf");
+    view.querySelectorAll("#evGrid .card").forEach(function(c){
+      var ty=c.getAttribute("data-ty")||"";
+      var show=f==="All"||ty===f||(f==="Drone"&&ty==="PHOTO")||(f==="IoT"&&ty==="EXCEL");
+      c.style.display=show?"":"none";
+    });
+  };});
+  view.querySelectorAll("[data-ax]").forEach(function(b){b.onclick=function(e){e.stopPropagation(); var row=b.closest("tr"), activity=row?row.cells[1].textContent:"CW-PIP-042", item=actions.filter(function(x){return x.activity===activity;})[0], action=b.getAttribute("data-ax"), m={asg:"Action assigned",done:"Action completed",esc:"Action escalated",snz:"Action snoozed"}; if(item){item.status=action==="done"?"Done":action==="asg"?"Assigned":action==="esc"?"Escalated":"Snoozed";} toast(m[action],"ok"); if(action==="done") go("actions");};});
+  var tzi=document.getElementById("tzIn"); if(tzi) tzi.onclick=function(){var b=document.getElementById("twinBox"); b.style.transform="scale(1.15)";};
+  var tzo=document.getElementById("tzOut"); if(tzo) tzo.onclick=function(){var b=document.getElementById("twinBox"); b.style.transform="scale(1)";};
+  lineChart(document.getElementById("hseC"),["W1","W2","W3","W4"],[{l:"Observations",d:[20,24,22,28],c:"#2BD48A"}],40);
+  bindFilters();
+  paintPva();
+}
+function runMatch(){
+  var text=(document.getElementById("raw")||{}).value||"";
+  var m=matchEvidenceToActivity(text);
+  document.getElementById("matchOut").innerHTML="<h3>AI result</h3><p>Raw: “"+text+"”</p><p>Activity: <b>"+m.activity.id+"</b></p><p>WBS: <b>"+m.activity.wbs+"</b></p><p>Location: "+m.location+"</p><p>Discipline: "+m.discipline+"</p><p>Contractor: "+m.activity.contractor+"</p><p>Date: 24 Aug 2026</p><p>Progress: "+m.progress+"%</p><p>Quantity: 186 m (est.)</p><p>Manpower: 42</p><p>Equipment: WD-36</p><p>Confidence: <b>96%</b></p><div class='row' style='margin-top:10px'><button class='btn p' id='lnk'>Confirm Match</button><button class='btn' id='rev'>Review Match</button><button class='btn' id='rej'>Reject</button></div><p style='color:var(--muted);margin-top:8px'>AI Prototype Simulation · Human approval required</p>";
+  document.getElementById("lnk").onclick=function(){var linked=evidence.filter(function(e){return e.activity===m.activity.id&&e.status!=="Verified";}).slice(0,1); if(linked.length){linked[0].status="Verified"; linked[0].conf=96; kpis.evidence+=1; auditEvent("Evidence Verified",linked[0].id,"Review","Verified","Activity Linker"); notify(linked[0].id+" verified and linked to "+m.activity.id,"info");} else {auditEvent("Evidence Match Confirmed",m.activity.id,"Suggested","Confirmed","Activity Linker"); notify(m.activity.id+" match confirmed; all linked evidence is verified.","info");}};
+  document.getElementById("rev").onclick=function(){openAct(m.activity.id);};
+  document.getElementById("rej").onclick=function(){toast("Match rejected — sent to planning review.");};
+}
+function showEq(id){
+  var e=equipment.filter(function(x){return x.id===id;})[0]||equipment[0];
+  document.getElementById("eqp").innerHTML="<h3>Equipment: "+e.id+"</h3><p>Type: "+e.type+"</p><p>Status: "+e.status+"</p><p>Health: "+e.health+"%</p><p>Last Inspection: "+e.insp+"</p><p>Linked Activities: "+e.acts+"</p><p>Open Risks: "+e.risks+"</p><p>Zone: "+e.zone+"</p>"+bar(e.health);
+}
+function showReport(){
+  var type=(document.querySelector(".rtype.on")||{textContent:"Executive Summary"}).textContent;
+  var r=generateReport(type);
+  auditEvent("Report Generated",type,"—","Current shared state","Reports");
+  openModal("<h3>"+r.title+"</h3><p><b>"+r.project+"</b></p><p>"+r.date+" · SIH26122 · Oil India Limited</p><p>"+r.body+"</p><p style='color:var(--muted)'>Generated locally. Use Print to save a PDF. Not a server-rendered file.</p>");
+}
+function exportCSV(){
+  var keys=["id","wbs","name","discipline","contractor","planned","actual","variance","status"];
+  var out=[keys.join(",")].concat(activities.map(function(a){return keys.map(function(k){return JSON.stringify(a[k]);}).join(",");})).join("\n");
+  var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([out],{type:"text/csv"})); a.download="construlink-activities.csv"; a.click();
+  toast("CSV exported.");
+}
+function paintPva(){
+  var lab=pvaRange==="7"?["D1","D2","D3","D4","D5","D6","D7"]:pvaRange==="90"?["M1","M2","M3"]:pvaRange==="P"?["W1","W4","W8","W12","W16"]:["W1","W2","W3","W4"];
+  var pl=pvaRange==="7"?[64,66,68,69,70,71,72.1]:[40,55,64,72.1];
+  var ac=pvaRange==="7"?[62,63,65,66,67,68,68.4]:[38,52,61,68.4];
+  var fc=pvaRange==="7"?[62,64,66,68,70,71,73]:[38,52,61,74];
+  lineChart(document.getElementById("scurve"),lab,[{l:"Baseline",d:pl,c:"#1AA6E0"},{l:"Actual",d:ac,c:"#3EC8FF"},{l:"Forecast",d:fc,c:"#E8B84A"}]);
+  lineChart(document.getElementById("prodC"),lab,[{l:"Productivity",d:[0.94,0.9,0.88,0.91],c:"#2BD48A"}],1.2);
+  lineChart(document.getElementById("manC"),lab,[{l:"Manpower",d:[380,400,410,391],c:"#93A0B0"},{l:"Output index",d:[90,88,86,91],c:"#3EC8FF"}],450);
+  lineChart(document.getElementById("qtyC"),lab,[{l:"Planned qty",d:[200,260,310,360],c:"#1AA6E0"},{l:"Executed",d:[180,240,280,330],c:"#2BD48A"}],400);
+  lineChart(document.getElementById("varC"),lab,[{l:"Variance %",d:[-1.2,-2.1,-3.0,-3.7],c:"#FF5A5A"}],10);
+}
+function go(id){
+  viewId=id; activities.forEach(recalculate); kpis.critical=activities.filter(function(a){return a.critical;}).length; kpis.risks=activities.reduce(function(s,a){return s+(calculateRisk(a).severity==="LOW"?0:1);},0); document.body.setAttribute("data-view",id); killCharts(); renderNav(id);
+  document.getElementById("view").innerHTML=(V[id]||V.command)();
+  document.getElementById("sidebar").classList.remove("open");
+  requestAnimationFrame(bind);
+}
+function toggleTheme(){document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme")==="light"?"":"light");}
+
+// DEMO MODE
+function tickDemo(){
+  if(paused) return;
+  kpis.actual=+(kpis.actual+0.1).toFixed(1);
+  if(kpis.actual>70) kpis.actual=68.2;
+  kpis.overall=kpis.actual;
+  kpis.variance=+((kpis.actual-kpis.planned).toFixed(1));
+  var a=activities[0]; a.actual=Math.min(a.planned-1, +(a.actual+0.2).toFixed(1)); a.variance=calculateScheduleVariance(a);
+  toast("Live simulation: actuals refreshed");
+  if(viewId==="command") go("command");
+}
+
+// SIH DEMO
+function startSihDemo(){
+  if(sihTimer) clearInterval(sihTimer);
+  var demoEvidence=evidence.filter(function(e){return e.activity==="CW-PIP-042";})[0];
+  var steps=[
+    function(){toast("1/12 Select delayed activity CW-PIP-042"); go("gantt"); setTimeout(function(){openAct("CW-PIP-042");},400);},
+    function(){closeModal(); document.getElementById("dbg").classList.remove("show"); toast("2/12 Baseline schedule loaded"); go("bridge");},
+    function(){toast("3/12 Field evidence received"); if(demoEvidence) demoEvidence.status="Review"; go("capture");},
+    function(){toast("4/12 AI identifies and matches CW-PIP-042"); go("linker"); setTimeout(runMatch,300);},
+    function(){if(demoEvidence){demoEvidence.status="Verified";demoEvidence.conf=96;} auditEvent("Evidence Verified","CW-PIP-042","Review","Verified","SIH Demo"); toast("5/12 Evidence match confirmed"); go("pva");},
+    function(){var updated=updateProgress("CW-PIP-042",62,"SIH Demo"); toast("6/12 Progress updated to "+updated.actual+"%; variance recalculated");},
+    function(){var rr=recalculate(activities[0]); notify("7/12 Risk recalculated at "+rr.probability+"% probability","warn"); go("risk");},
+    function(){var prediction=predictDelay(activities[0]); toast("8/12 AI predicts "+prediction.days+" day schedule impact");},
+    function(){toast("9/12 Copilot explains the issue"); go("copilot"); document.getElementById("cop").classList.add("open"); askCopilot("Why is CW-PIP-042 delayed?");},
+    function(){var id="AC-SIH-01"; if(!actions.some(function(a){return a.id===id;})){actions.unshift({id:id,action:"Expedite valve delivery and inspection",activity:"CW-PIP-042",owner:"Procurement Team",priority:"Critical",due:"2026-08-26",status:"Open",ai:true}); auditEvent("Action Created",id,"—","Open","SIH Demo");} toast("10/12 Recommended action created");},
+    function(){var action=actions.filter(function(a){return a.id==="AC-SIH-01";})[0]; if(action){action.status="Assigned"; auditEvent("Action Assigned",action.id,"Open","Assigned","SIH Demo");} toast("11/12 Action assigned to Procurement"); go("actions");},
+    function(){toast("12/12 Executive report generated"); go("reports"); setTimeout(showReport,400);}
+  ];
+  var sih=document.getElementById("sihBar"), stepEl=document.getElementById("sihStep"), msgEl=document.getElementById("sihMsg"), i=0;
+  if(!sih.querySelector("svg")) sih.insertAdjacentHTML("afterbegin",logoMark()+" ");
+  sih.classList.add("show");
+  function run(){if(i>=steps.length){clearInterval(sihTimer); sihTimer=null; return;} stepEl.textContent="STEP "+String(i+1).padStart(2,"0")+" / 12"; msgEl.textContent=["Baseline schedule loaded","CW-PIP-042 selected","Field evidence received","AI processes evidence","Activity automatically matched","Actual progress updated","Variance detected","Risk engine alert","Schedule impact predicted","Copilot explains root cause","Mitigation assigned","Executive report generated"][i]; steps[i](); i++;}
+  run(); sihTimer=setInterval(run,1600);
+}
+
+document.getElementById("nav").addEventListener("click",function(e){var b=e.target.closest("[data-go]"); if(b) go(b.getAttribute("data-go"));});
+document.querySelectorAll(".mnav [data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"));};});
+document.getElementById("menuBtn").onclick=function(){document.getElementById("sidebar").classList.toggle("open");};
+document.getElementById("colBtn").onclick=function(){document.body.classList.toggle("col");};
+document.getElementById("theme").onclick=toggleTheme;
+document.getElementById("bell").onclick=function(){openDrawer(notifications.map(function(n){return '<div class="card" style="margin-bottom:8px">'+n.text+'<br><span style="color:var(--muted)">'+n.time+"</span></div>";}).join(""));};
+document.getElementById("mbg").onclick=function(e){if(e.target.id==="mbg") closeModal();};
+document.getElementById("dbg").onclick=function(e){if(e.target.id==="dbg") document.getElementById("dbg").classList.remove("show");};
+document.getElementById("sihDemo").onclick=startSihDemo;
+document.getElementById("demoMode").onchange=function(){
+  if(this.checked){ paused=false; document.getElementById("pauseSim").textContent="Pause Simulation"; toast("DEMO MODE on — live actuals will tick"); demoTimer=setInterval(tickDemo,8000); }
+  else { clearInterval(demoTimer); demoTimer=null; paused=false; toast("DEMO MODE off"); }
+};
+document.getElementById("pauseSim").onclick=function(){
+  if(!document.getElementById("demoMode").checked){ toast("Turn on DEMO MODE first."); return; }
+  paused=!paused; this.textContent=paused?"Resume Simulation":"Pause Simulation"; var flag=document.getElementById("liveFlag"); flag.textContent=paused?"Ⅱ SIMULATION PAUSED":"● LIVE SIMULATION"; flag.className="liveflag "+(paused?"pause":"on"); toast(paused?"Simulation paused":"Simulation resumed");
+};
+
+var commandItems=[
+  ["Command Center","command"],["Gantt","gantt"],["Risks","risk"],["Copilot","copilot"],
+  ["Digital Twin","twin"],["Search Activity","gantt"],["Start SIH Demo","__sih"],
+  ["Toggle Demo Mode","__demo"],["Generate Report","reports"]
+];
+function openCommandPalette(){
+  var cp=document.getElementById("cmdp"), list=document.getElementById("cmdList");
+  list.innerHTML=commandItems.map(function(x){return '<div role="option" tabindex="0" data-cmd="'+x[1]+'">'+x[0]+'</div>';}).join("");
+  cp.classList.add("show"); var input=document.getElementById("cmdIn"); input.value=""; input.focus();
+  list.querySelectorAll("[data-cmd]").forEach(function(item){item.onclick=function(){var cmd=item.getAttribute("data-cmd"); cp.classList.remove("show"); if(cmd==="__sih") startSihDemo(); else if(cmd==="__demo"){var d=document.getElementById("demoMode"); d.checked=!d.checked; d.dispatchEvent(new Event("change"));} else if(cmd==="gantt"&&item.textContent==="Search Activity"){document.getElementById("q").focus();} else go(cmd);};});
+}
+document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault(); openCommandPalette();} if(e.key==="Escape"){document.getElementById("cmdp").classList.remove("show");}});
+document.getElementById("cmdp").onclick=function(e){if(e.target.id==="cmdp") e.currentTarget.classList.remove("show");};
+
+var gs=document.getElementById("q"), pop=document.getElementById("spop");
+gs.oninput=function(){
+  var q=gs.value.toLowerCase();
+  if(q.length<2){pop.classList.remove("show"); return;}
+  var hits=[]
+    .concat(activities.filter(function(a){return (a.id+a.name+a.wbs).toLowerCase().indexOf(q)>=0;}).map(function(a){return {t:"Activity",l:a.id+" · "+a.name,go:"gantt"};}))
+    .concat(wbs.filter(function(w){return (w.id+w.name).toLowerCase().indexOf(q)>=0;}).map(function(w){return {t:"WBS",l:w.id+" · "+w.name,go:"bridge"};}))
+    .concat(contractors.filter(function(c){return c.name.toLowerCase().indexOf(q)>=0;}).map(function(c){return {t:"Contractor",l:c.name,go:"contractors"};}))
+    .concat(evidence.filter(function(e){return (e.id+e.activity).toLowerCase().indexOf(q)>=0;}).map(function(e){return {t:"Evidence",l:e.id,go:"evidence"};}))
+    .concat(equipment.filter(function(e){return (e.id+e.name).toLowerCase().indexOf(q)>=0;}).map(function(e){return {t:"Equipment",l:e.id,go:"twin"};}))
+    .concat(risks.filter(function(r){return (r.title+r.activity).toLowerCase().indexOf(q)>=0;}).map(function(r){return {t:"Risk",l:r.activity+" · "+r.title,go:"risk"};}))
+    .concat(actions.filter(function(a){return a.action.toLowerCase().indexOf(q)>=0;}).map(function(a){return {t:"Action",l:a.action,go:"actions"};}))
+    .slice(0,10);
+  pop.innerHTML=hits.length?hits.map(function(h){return '<div data-g="'+h.go+'"><b>'+h.t+"</b> "+h.l+"</div>";}).join(""):"<div>No matches</div>";
+  pop.classList.add("show");
+  pop.querySelectorAll("[data-g]").forEach(function(d){d.onclick=function(){go(d.getAttribute("data-g")); pop.classList.remove("show");};});
+};
+
+function tickClock(){document.getElementById("clock").textContent=new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});}
+setInterval(tickClock,1000); tickClock();
+
+document.getElementById("cfab").onclick=function(){document.getElementById("cop").classList.toggle("open");};
+document.getElementById("copX").onclick=function(){document.getElementById("cop").classList.remove("open");};
+var prompts=["Which activities are currently behind schedule?","Why is CW-PIP-042 delayed?","Which contractor has the highest productivity?","What activities may become critical next week?","Show me the top 5 execution risks.","Generate today's project summary."];
+document.getElementById("cmsgs").innerHTML='<div class="msg bot">Hello. Ask your project data — delayed activities, risks, contractors or today\'s summary.</div>';
+document.getElementById("csug").innerHTML=prompts.map(function(p){return '<button class="cb">'+p+"</button>";}).join("");
+function askCopilot(q){var box=document.getElementById("cmsgs"); box.innerHTML+='<div class="msg">'+q+'</div><div class="msg bot">'+generateCopilotResponse(q).replace(/\n/g,"<br>")+"</div>"; box.scrollTop=box.scrollHeight;}
+document.querySelectorAll("#csug .cb").forEach(function(b){b.onclick=function(){askCopilot(b.textContent);};});
+document.getElementById("csend").onclick=function(){var i=document.getElementById("cin"); if(i.value.trim()){askCopilot(i.value.trim()); i.value="";}};
+document.getElementById("cin").onkeydown=function(e){if(e.key==="Enter") document.getElementById("csend").click();};
+
+go("command");
+})();
+</script>
+</body>
+</html>
