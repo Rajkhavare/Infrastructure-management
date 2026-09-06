@@ -220,6 +220,34 @@ body[data-view="twin"] .main:after{opacity:.1;background-image:linear-gradient(r
 .site{background:#071016;box-shadow:inset 0 0 0 1px rgba(84,214,255,.08)}
 .foot{border-top-color:rgba(168,185,198,.2)}
 @media(max-width:768px){.main:after{opacity:.11!important}.headerbrand{display:none}.top{padding:8px 10px}.content{padding:14px 12px 112px}.ph h2{font-size:21px}.card{box-shadow:0 8px 22px rgba(0,0,0,.22)}.top .btn{font-size:11px;padding:7px 8px}.search{order:5;flex-basis:100%;max-width:none}.sihbar{top:8px}}
+/* 2026 infrastructure command skin — cinematic, data-dense, and motion-safe */
+:root{--ink:#071015;--steel:#b9cad3;--signal:#74e3ff;--amber:#ff9d4d;--lime:#79e5a5;--glass:rgba(10,19,25,.72)}
+.main{isolation:isolate;background:#071015}
+.site-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3;filter:saturate(.74) contrast(1.08) brightness(.48);opacity:.68}
+.site-video-shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(110deg,rgba(4,12,17,.96) 0%,rgba(4,12,17,.74) 42%,rgba(4,12,17,.42) 100%),linear-gradient(0deg,rgba(4,12,17,.76),transparent 48%)}
+.main:before{background-size:40px 40px;mask-image:linear-gradient(#000 0 65%,transparent 100%)}
+.top,.statusbar{background:rgba(7,16,21,.74);border-color:rgba(116,227,255,.16)}
+.top{box-shadow:0 10px 38px rgba(0,0,0,.22)}
+.brand{background:linear-gradient(135deg,rgba(116,227,255,.08),transparent 60%)}
+.brand .logo{filter:drop-shadow(0 0 14px rgba(116,227,255,.24))}
+.card{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,rgba(255,255,255,.045),transparent 30%);opacity:.55}
+.btn.p,.fab{background:linear-gradient(100deg,#2dbce9,#75e3ff);box-shadow:0 8px 22px rgba(84,214,255,.18)}
+.btn.p:hover,.fab:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.signal-ribbon{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:-2px 0 14px;padding:10px 13px;border:1px solid rgba(116,227,255,.2);border-radius:12px;background:linear-gradient(90deg,rgba(15,41,51,.75),rgba(15,25,32,.48));font-size:11px;color:#b9cad3}
+.signal-ribbon b{color:var(--signal);letter-spacing:.11em;font-size:10px}.signal-ribbon .pulse-line{width:62px;height:2px;background:linear-gradient(90deg,transparent,var(--signal),transparent);animation:signal 1.8s ease-in-out infinite}
+@keyframes signal{50%{transform:scaleX(.45);opacity:.35}}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.65fr);gap:12px;margin-bottom:12px}
+.mission-card{min-height:188px;padding:24px!important;background:linear-gradient(125deg,rgba(10,31,39,.88),rgba(10,19,25,.62)),url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1600&q=85') center/cover!important;border-color:rgba(116,227,255,.32)!important}
+.mission-card h3{font:800 clamp(22px,3vw,37px)/1.02 Manrope,sans-serif;letter-spacing:-.04em;max-width:620px}.mission-card p{max-width:570px;color:#d6e5eb;margin:11px 0 18px;font-size:13px;line-height:1.55}
+.mission-kicker{display:flex;gap:8px;align-items:center;color:var(--signal);font-weight:800;letter-spacing:.13em;font-size:10px;margin-bottom:13px}.mission-kicker i{width:8px;height:8px;background:var(--lime);border-radius:50%;box-shadow:0 0 0 5px rgba(121,229,165,.12)}
+.radar-card{padding:17px!important;background:linear-gradient(160deg,rgba(23,53,62,.92),rgba(10,19,25,.84))!important}.radar{width:112px;height:112px;margin:8px auto 13px;border-radius:50%;border:1px solid rgba(116,227,255,.48);background:repeating-radial-gradient(circle,transparent 0 21px,rgba(116,227,255,.13) 22px 23px),linear-gradient(90deg,transparent 49%,rgba(116,227,255,.2) 50% 51%,transparent 52%),linear-gradient(transparent 49%,rgba(116,227,255,.2) 50% 51%,transparent 52%);position:relative;overflow:hidden}.radar:after{content:"";position:absolute;width:54px;height:1px;left:56px;top:56px;transform-origin:left;transform:rotate(38deg);background:linear-gradient(90deg,var(--signal),transparent);animation:sweep 3.5s linear infinite}.radar i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--amber);left:63%;top:25%;box-shadow:0 0 12px var(--amber)}@keyframes sweep{to{transform:rotate(398deg)}}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.feature{padding:13px;border:1px solid rgba(168,185,198,.18);border-radius:11px;background:rgba(7,16,21,.54)}.feature strong{display:block;color:#effaff;font-size:12px;margin-bottom:5px}.feature p{color:var(--muted);font-size:11px;line-height:1.45}.feature .glyph{color:var(--signal);font-size:18px;margin-bottom:8px}
+.video-control{position:absolute;right:14px;bottom:14px;z-index:2;display:flex;gap:8px;align-items:center;padding:7px 9px;border:1px solid rgba(116,227,255,.25);border-radius:999px;background:rgba(3,11,15,.66);backdrop-filter:blur(10px);font-size:10px;letter-spacing:.09em;color:#cceaf3}.video-control button{color:var(--signal);font-size:14px}
+.site{position:relative;min-height:340px;background:linear-gradient(135deg,rgba(8,20,26,.8),rgba(8,20,26,.38)),url('https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1800&q=85') center/cover}.site svg{position:relative;z-index:1;mix-blend-mode:screen;opacity:.92}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.feature-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.feature-grid{grid-template-columns:1fr}.mission-card{min-height:220px}.signal-ribbon{gap:9px}.site-video{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}.site-video{display:none}}
 </style>
 </head>
 <body>
@@ -239,6 +267,10 @@ body[data-view="twin"] .main:after{opacity:.1;background-image:linear-gradient(r
     <div class="sfoot"><span>SIH26122<br>Oil India Limited<br>NextGen Nexus · Team 17</span></div>
   </aside>
   <section class="main">
+    <video class="site-video" id="siteVideo" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1600&q=85" aria-label="Aerial infrastructure construction site">
+      <source src="https://cdn.coverr.co/videos/coverr-construction-workers-on-a-building-site-1573/1080p.mp4" type="video/mp4">
+    </video>
+    <div class="site-video-shade" aria-hidden="true"></div>
     <span class="anno" style="top:78px;left:18px">GRID A-12</span>
     <span class="anno" style="top:78px;right:24px">EL +14.200</span>
     <span class="anno" style="bottom:88px;left:22px">WBS L3.2.4</span>
@@ -646,8 +678,11 @@ var V={};
 V.command=function(){
   var a=activities[0];
   return head("PROJECT EXECUTION COMMAND CENTER","From schedule intelligence to field reality.","<button class='btn p' id='sihHero'>START SIH DEMO</button><button class='btn' data-go='gantt'>Explore Project</button>")+sysbar()+
+  '<div class="signal-ribbon"><b>◉ LIVE SIGNAL MESH</b><span class="pulse-line"></span><span>42 field signals correlated</span><span>·</span><span>3 approval-ready interventions</span><span>·</span><span>Evidence freshness: 6 min</span></div>'+
+  '<div class="hero-grid"><section class="card mission-card"><div class="mission-kicker"><i></i> SITE INTELLIGENCE, NOT JUST REPORTING</div><h3>See the next disruption before it becomes a delay.</h3><p>CONSTRULINK fuses schedule, field evidence, resource telemetry and safety signals into an explainable decision layer for infrastructure teams.</p><div class="row"><button class="btn p" data-go="risk">Open risk horizon</button><button class="btn" data-go="twin">Launch digital twin</button></div></section><aside class="card radar-card"><b style="font-size:11px;letter-spacing:.1em">SITE SIGNAL RADAR</b><div class="radar"><i></i></div><div class="row" style="justify-content:space-between"><span class="chip ok">34 VERIFIED</span><span class="chip warn">3 WATCH</span><span class="chip bad">1 BLOCKER</span></div><p style="font-size:11px;color:var(--muted);margin-top:11px">North Rack · valve delivery dependency detected</p></aside></div>'+
   '<p class="quote"><b>CONSTRULINK AI</b><br>PLAN → PROVE → PREDICT → ACT<br>Closing the gap between the project plan and what is actually happening on site.</p>'+
   '<div class="pillars"><div class="pillar"><b>PLAN</b><span>Baseline · WBS · L1–L6</span></div><div class="pillar"><b>PROVE</b><span>Evidence · DPR · Photos</span></div><div class="pillar"><b>PREDICT</b><span>Risk · Delay · Forecast</span></div><div class="pillar"><b>ACT</b><span>Action · Report · Decision</span></div></div>'+
+  '<div class="feature-grid"><div class="feature"><div class="glyph">◌</div><strong>Evidence Freshness Index</strong><p>Scores each decision against how recent, complete and independently verified its field evidence is.</p></div><div class="feature"><div class="glyph">↯</div><strong>Intervention Window</strong><p>Shows the last safe point to act before a risk joins the critical path—rather than just flagging it late.</p></div><div class="feature"><div class="glyph">⊹</div><strong>Decision Replay</strong><p>Reconstructs the signals, assumptions and approvals behind any project decision for governance reviews.</p></div></div>'+
   '<div class="grid g8" id="kpis">'+kpi("Overall Progress",kpis.overall+"%","Earned execution","pva","-3.7 pts")+kpi("Planned",kpis.planned+"%","Baseline","gantt","stable")+kpi("Actual",kpis.actual+"%","Validated","capture","live")+kpi("Schedule Variance",kpis.variance+"%","SPI 0.95","evm","watch")+kpi("Critical Activities",kpis.critical,"Critical path","gantt","12")+kpi("Open Risks",kpis.risks,"Register","risk","18")+kpi("Evidence",kpis.evidence.toLocaleString(),"Audit trail","evidence","+23")+kpi("Productivity",kpis.prod,"Index","resources","0.91")+"</div>"+
   '<div class="grid g2" style="margin-top:12px"><div class="card"><div class="row"><svg class="gauge" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle cx="60" cy="60" r="48" fill="none" stroke="#3EC8FF" stroke-width="10" stroke-dasharray="247" stroke-dashoffset="44" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" fill="currentColor" font-size="22" font-weight="800">'+kpis.health+'</text><text x="60" y="76" text-anchor="middle" fill="#8B97A6" font-size="10">Healthy</text></svg><div><b>Execution Health</b><p style="color:var(--muted);font-size:12px;margin:6px 0">Integrated schedule, productivity, quality, safety and evidence coverage. Status: Healthy with watchlist on piping.</p><div style="font-size:12px">Schedule — 78 '+bar(78)+'<br>Productivity — 86 '+bar(86)+'<br>Quality — 89 '+bar(89)+'<br>Safety — 94 '+bar(94)+'<br>Evidence — 81 '+bar(81)+"</div></div></div></div>"+
   '<div class="card"><b>FIELD ACTIVITY</b><p style="margin-top:8px">'+a.id+' · Pipe Installation</p><p>Progress '+a.actual+'% · Crew 18 · Equipment 3 · Evidence 23</p><p>Status: '+chip("AT RISK")+'</p>'+bar(a.actual)+'<div class="row" style="margin-top:10px"><button class="btn" id="openCW">View Activity</button><button class="btn" data-go="evidence">View Evidence</button><button class="btn" data-go="risk">View Risk</button></div></div></div>'+
@@ -663,7 +698,7 @@ V.command=function(){
   '<rect x="700" y="60" width="140" height="80" fill="none" stroke="#3EC8FF" class="zhit" data-z="el"/><text x="710" y="105" fill="#9FE8FF" font-size="10">SUBSTATION</text>'+
   '<circle cx="80" cy="330" r="4" fill="#E07A2F"/><circle cx="96" cy="330" r="4" fill="#E07A2F"/><text x="108" y="334" fill="#8B97A6" font-size="9">CREW</text>'+
   '<rect x="200" y="318" width="28" height="16" fill="none" stroke="#2BD48A"/><text x="234" y="330" fill="#2BD48A" font-size="9">EX-04</text>'+
-  "</svg></div></div>"+
+  "</svg><div class='video-control'><span id='videoStatus'>◉ SITE FEED LIVE</span><button id='videoToggle' title='Pause or play background site video' aria-label='Pause background site video'>Ⅱ</button></div></div></div>"+
   '<div class="card" style="margin-top:12px"><b>Why CONSTRULINK AI?</b><div class="grid g2" style="margin-top:8px;font-size:13px;color:var(--muted)"><div>1. Schedule-linked field evidence</div><div>2. AI activity matching</div><div>3. Planned vs actual intelligence</div><div>4. Early delay prediction</div><div>5. Evidence-backed AI insights</div><div>6. Digital Twin integration</div><div>7. Contractor intelligence</div><div>8. Explainable AI</div><div>9. Automated reporting</div><div>10. Planning-to-execution traceability</div></div></div>'+
   '<div class="card" style="margin-top:12px"><b>Governance</b><p style="color:var(--muted);margin-top:6px">Role Based Access · Audit Trail · Evidence Traceability · AI Explainability · Data Validation · Human-in-the-loop Approval. AI recommendations require human validation before they update the live schedule.</p></div>'+foot();
 };
@@ -816,6 +851,7 @@ function bind(){
     box.innerHTML="<b>"+s.getAttribute("data-step")+"</b><p style='margin-top:8px;color:var(--muted)'>This node in PLAN → ACTUAL → EVIDENCE → ANALYSIS → RISK → DECISION → REPORT. Example activity CW-PIP-042 carries 23 photos, 94% AI confidence, variance -18%.</p>";
   };});
   var oc=document.getElementById("openCW"); if(oc) oc.onclick=function(){openAct("CW-PIP-042");};
+  var vt=document.getElementById("videoToggle"), sv=document.getElementById("siteVideo"), vs=document.getElementById("videoStatus"); if(vt&&sv){vt.onclick=function(){if(sv.paused){sv.play();vt.textContent="Ⅱ";vt.setAttribute("aria-label","Pause background site video");if(vs)vs.textContent="◉ SITE FEED LIVE";}else{sv.pause();vt.textContent="▶";vt.setAttribute("aria-label","Play background site video");if(vs)vs.textContent="Ⅱ SITE FEED PAUSED";}};}
   var rm=document.getElementById("runMatch"); if(rm) rm.onclick=runMatch;
   var drop=document.getElementById("drop"); if(drop){drop.ondragover=function(e){e.preventDefault();}; drop.ondrop=function(e){e.preventDefault(); runMatch();};}
   var up=document.getElementById("upF"); if(up) up.onchange=runMatch;
